@@ -3,6 +3,7 @@ use crate::http::models::http_header::HttpHeader;
 use crate::http::models::parsed_request_body::ParsedRequestBody;
 use std::collections::HashSet;
 
+#[derive(Debug)]
 pub struct HttpRequest {
     pub method: HttpMethod,
     pub uri: String,

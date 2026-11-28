@@ -1,3 +1,4 @@
+use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
 use relay_web_server::http::http_parser;
 use relay_web_server::{http::enums::methods::HttpMethod, http::models::http_header::HttpHeader};
 use std::io::Write;
@@ -36,7 +37,10 @@ mod tests_main_parse_function {
 
         let result = http_parser::parse_request(stream);
 
-        assert!(result.is_err());
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::InvalidRequestLine
+        ));
     }
 
     #[test]
@@ -68,7 +72,10 @@ mod tests_main_parse_function {
 
         let result = http_parser::parse_request(stream);
 
-        assert!(result.is_err());
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::ConflictingBodyHeaders
+        ));
     }
 
     #[test]
@@ -171,7 +178,10 @@ mod tests_parse_request_line_function {
 
         let result = http_parser::parse_request(stream);
 
-        assert!(result.is_err());
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::InvalidRequestMethod
+        ));
     }
 
     #[test]
@@ -323,7 +333,7 @@ mod tests_parse_request_headers_function {
 
     #[test]
     fn test_parse_missing_colon_header() {
-        let request = "GET /users\r\n\
+        let request = "GET /users HTTP/1.1\r\n\
          Host localhost\r\n\
         Accept: application/json\r\n\
         Content-Length: 10\r\n\
@@ -334,7 +344,10 @@ mod tests_parse_request_headers_function {
 
         let result = http_parser::parse_request(stream);
 
-        assert!(result.is_err());
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::InvalidHeader
+        ));
     }
 }
 
@@ -407,7 +420,10 @@ mod tests_parse_body_function {
         let result =
             http_parser::parse_request_body(&mut buf_reader, &content_length(&"".to_string()));
 
-        assert!(result.is_err());
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::InvalidRequestBody
+        ));
     }
 
     #[test]
@@ -495,7 +511,10 @@ mod tests_parse_body_function {
         let result =
             http_parser::parse_request_body(&mut buf_reader, &transfer_encoding("chunked"));
 
-        assert!(result.is_err());
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::InvalidRequestBody
+        ));
     }
 
     #[test]
@@ -741,6 +760,37 @@ mod tests_parse_body_function {
             http_parser::parse_request_body(&mut buf_reader, &transfer_encoding("chunked"));
 
         assert!(result.is_err());
+    }
+}
+
+#[cfg(test)]
+mod tests_error_status_code {
+    use super::*;
+    use relay_web_server::http::enums::status_code::HttpStatus;
+    use std::io;
+
+    #[test]
+    fn test_client_errors_map_to_bad_request() {
+        let client_errors = [
+            HttpParsingErrors::InvalidRequest,
+            HttpParsingErrors::InvalidRequestMethod,
+            HttpParsingErrors::InvalidHeader,
+            HttpParsingErrors::InvalidRequestLine,
+            HttpParsingErrors::InvalidRequestBody,
+            HttpParsingErrors::ConflictingBodyHeaders,
+            HttpParsingErrors::FailToParse,
+        ];
+
+        for error in client_errors {
+            assert_eq!(error.status_code(), HttpStatus::BadRequest);
+        }
+    }
+
+    #[test]
+    fn test_io_error_maps_to_internal_server_error() {
+        let error = HttpParsingErrors::Io(io::Error::new(io::ErrorKind::UnexpectedEof, "eof"));
+
+        assert_eq!(error.status_code(), HttpStatus::InternalServerError);
     }
 }
 

@@ -1,4 +1,4 @@
-use crate::http::enums::errors::HttpParsingErrors;
+use crate::http::enums::parse_errors::HttpParsingErrors;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum HttpMethod {
