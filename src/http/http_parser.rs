@@ -109,6 +109,8 @@ pub fn parse_request_body(
 }
 
 pub fn process_single_header_field(header: &str) -> Result<HttpHeader, HttpParsingErrors> {
+    let header = header.trim_end_matches(|c| c == '\r' || c == '\n');
+
     let (key, value) = header
         .split_once(':')
         .ok_or(HttpParsingErrors::InvalidHeader)?;

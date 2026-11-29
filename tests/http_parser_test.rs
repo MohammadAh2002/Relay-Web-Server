@@ -452,6 +452,20 @@ mod tests_process_single_header_field {
 
         assert!(result.is_err());
     }
+
+    #[test]
+    fn test_process_header_with_crlf() {
+        let result = http_parser::process_single_header_field("Host: localhost\r\n");
+
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_process_header_with_embedded_crlf() {
+        let result = http_parser::process_single_header_field("Host: local\r\nhost");
+
+        assert!(matches!(result, Err(HttpParsingErrors::InvalidHeader)));
+    }
 }
 
 #[cfg(test)]
