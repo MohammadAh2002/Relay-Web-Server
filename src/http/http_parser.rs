@@ -108,15 +108,37 @@ pub fn parse_request_body(
     return Ok(None);
 }
 
-fn process_single_header_field(header: &str) -> Result<HttpHeader, HttpParsingErrors> {
+pub fn process_single_header_field(header: &str) -> Result<HttpHeader, HttpParsingErrors> {
     let (key, value) = header
         .split_once(':')
         .ok_or(HttpParsingErrors::InvalidHeader)?;
 
-    let key = key.trim().to_string();
-    let value = value.trim().to_string();
+    if key.is_empty() {
+        return Err(HttpParsingErrors::InvalidHeader);
+    }
+ 
+    let valid_token = key.bytes().all(|b| {
+        b.is_ascii_alphanumeric()
+            || b"!#$%&'*+-.^_`|~".contains(&b)
+    });
 
-    Ok(HttpHeader { key, value })
+    if !valid_token {
+         return Err(HttpParsingErrors::InvalidHeader);
+    }
+
+    if value.contains('\r') || value.contains('\n') {
+         return Err(HttpParsingErrors::InvalidHeader);
+    }
+
+    if value.bytes().any(|b| {
+        (b < 0x20 && b != b'\t') || b == 0x7F
+    }) {
+         return Err(HttpParsingErrors::InvalidHeader);
+    }
+
+    let value = value.trim_matches([' ', '\t']);
+
+    Ok(HttpHeader { key: key.to_string(), value: value.to_string() })
 }
 
 fn proccess_content_length(
