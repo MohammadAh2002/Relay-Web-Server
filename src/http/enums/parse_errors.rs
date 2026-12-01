@@ -8,6 +8,9 @@ pub enum HttpParsingErrors {
     #[error("Invalid Request")]
     InvalidRequest,
 
+    #[error("Invalid Path")]
+    InvalidPath,
+
     #[error("Invalid Request Method")]
     InvalidRequestMethod,
 
@@ -39,7 +42,8 @@ impl HttpParsingErrors {
             | Self::InvalidRequestLine
             | Self::InvalidRequestBody
             | Self::ConflictingBodyHeaders
-            | Self::FailToParse => HttpStatus::BadRequest,
+            | Self::FailToParse
+            | Self::InvalidPath => HttpStatus::BadRequest,
 
             Self::Io(_) => HttpStatus::InternalServerError,
         }

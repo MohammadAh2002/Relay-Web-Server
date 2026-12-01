@@ -5,7 +5,7 @@ use std::{
 
 use std::collections::HashSet;
 
-use crate::http::enums::parse_errors::HttpParsingErrors;
+use crate::http::{enums::parse_errors::HttpParsingErrors, models::parsed_path::{ParsedPath}};
 use crate::http::enums::methods::HttpMethod;
 use crate::http::models::http_header::HttpHeader;
 use crate::http::models::http_request::HttpRequest;
@@ -15,6 +15,8 @@ pub fn parse_request(stream: TcpStream) -> Result<HttpRequest, HttpParsingErrors
     let mut buf_reader: BufReader<&TcpStream> = BufReader::new(&stream);
 
     let (method, path, version) = parse_request_line(&mut buf_reader)?;
+
+    let path_segments = parse_uri_path(&path)?;
 
     let headers_result: HashSet<HttpHeader> = parse_request_headers(&mut buf_reader)?;
 
@@ -31,11 +33,14 @@ pub fn parse_request(stream: TcpStream) -> Result<HttpRequest, HttpParsingErrors
     let body_size_header = transfer_encoding
         .or(content_length)
         .ok_or(HttpParsingErrors::InvalidHeader)?;
-
+    
     let body_result: Option<ParsedRequestBody> =
         parse_request_body(&mut buf_reader, body_size_header)?;
 
-    let result: HttpRequest = HttpRequest::new(method, path, version, headers_result, body_result);
+    let trailing_slash = path.ends_with('/');
+    let parsed_path = ParsedPath::new(path, path_segments, trailing_slash);
+    
+    let result: HttpRequest = HttpRequest::new(method, parsed_path, version, headers_result, body_result);
 
     Ok(result)
 }
@@ -251,4 +256,66 @@ fn proccess_trailer(
     } else {
         Ok(Some(trailers))
     }
+}
+
+pub fn parse_uri_path(path: &str) -> Result<Vec<String>, HttpParsingErrors>{
+
+    is_valid_uri_path(path)?;
+
+   Ok(path
+        .split('/')
+        .skip(1)
+        .map(str::to_owned)
+        .collect())
+}
+
+pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
+   
+    if !path.starts_with('/') {
+        return Err(HttpParsingErrors::InvalidPath);
+    }
+
+    let bytes = path.as_bytes();
+    let mut i = 0;
+
+    while i < bytes.len() {
+
+        let byte = bytes[i];
+
+        if byte == b'/' {
+            i += 1;
+            continue;
+        }
+
+        if byte == b'%' {
+            if i + 2 >= bytes.len()
+                || !bytes[i + 1].is_ascii_hexdigit()
+                || !bytes[i + 2].is_ascii_hexdigit()
+            {
+                return Err(HttpParsingErrors::InvalidPath);
+            }
+
+            i += 3;
+            continue;
+        }
+
+        let is_pchar =
+            byte.is_ascii_alphanumeric()
+            || matches!(
+                byte,
+                b'-' | b'.' | b'_' | b'~'
+                | b'!' | b'$' | b'&' | b'\''
+                | b'(' | b')' | b'*' | b'+'
+                | b',' | b';' | b'='
+                | b':' | b'@'
+            );
+
+        if !is_pchar {
+            return Err(HttpParsingErrors::InvalidPath);
+        }
+
+        i += 1;
+    }
+
+    Ok(())
 }
