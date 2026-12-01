@@ -10,13 +10,24 @@ use crate::http::enums::methods::HttpMethod;
 use crate::http::models::http_header::HttpHeader;
 use crate::http::models::http_request::HttpRequest;
 use crate::http::models::parsed_request_body::ParsedRequestBody;
+use crate::http::models::query_parameter::QueryParameter;
 
 pub fn parse_request(stream: TcpStream) -> Result<HttpRequest, HttpParsingErrors> {
     let mut buf_reader: BufReader<&TcpStream> = BufReader::new(&stream);
 
-    let (method, path, version) = parse_request_line(&mut buf_reader)?;
+    let (method, request_target, version) = parse_request_line(&mut buf_reader)?;
 
-    let path_segments = parse_uri_path(&path)?;
+    let (path, query) = match request_target.split_once('?') {
+        Some((path, query)) => (path, Some(query)),
+        None => (request_target.as_str(), None),
+    };
+
+    let path_segments = parse_uri_path(path)?;
+
+    let query_parameters = match query {
+        Some(query) => parse_query_parameters(query)?,
+        None => Vec::new(),
+    };
 
     let headers_result: HashSet<HttpHeader> = parse_request_headers(&mut buf_reader)?;
 
@@ -38,9 +49,9 @@ pub fn parse_request(stream: TcpStream) -> Result<HttpRequest, HttpParsingErrors
         parse_request_body(&mut buf_reader, body_size_header)?;
 
     let trailing_slash = path.ends_with('/');
-    let parsed_path = ParsedPath::new(path, path_segments, trailing_slash);
+    let parsed_path = ParsedPath::new(request_target, path_segments, trailing_slash);
     
-    let result: HttpRequest = HttpRequest::new(method, parsed_path, version, headers_result, body_result);
+    let result: HttpRequest = HttpRequest::new(method, parsed_path, query_parameters, version, headers_result, body_result);
 
     Ok(result)
 }
@@ -315,6 +326,92 @@ pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
         }
 
         i += 1;
+    }
+
+    Ok(())
+}
+
+pub fn parse_query_parameters(query: &str)-> Result<Vec<QueryParameter>, HttpParsingErrors>{
+
+    is_valid_uri_query(query)?;
+
+    let mut result: Vec<QueryParameter> = Vec::new();
+
+    for parameter in query.split('&'){
+
+        match parameter.split_once('=') {
+            Some((key, value)) => {
+
+                is_valid_parameter(key, value)?;
+
+                result.push(
+                    QueryParameter::new(key.to_string(), value.to_string())
+                );
+            }
+            None => {
+                return Err(HttpParsingErrors::Invalidqueryparameter);
+
+            }
+        }
+    }
+
+    Ok(result)
+
+}
+
+pub fn is_valid_uri_query(query: &str)-> Result<(), HttpParsingErrors>{
+    
+    let bytes = query.as_bytes();
+    let mut i = 0;
+
+    while i < bytes.len() {
+        let byte = bytes[i];
+
+        if byte == b'%' {
+            if i + 2 >= bytes.len()
+                || !bytes[i + 1].is_ascii_hexdigit()
+                || !bytes[i + 2].is_ascii_hexdigit()
+            {
+                return Err(HttpParsingErrors::Invalidquery);
+            }
+
+            i += 3;
+            continue;
+        }
+
+        let is_pchar =
+            byte.is_ascii_alphanumeric()
+            || matches!(
+                byte,
+                b'-' | b'.' | b'_' | b'~'
+                | b'!' | b'$' | b'&' | b'\''
+                | b'(' | b')' | b'*' | b'+'
+                | b',' | b';' | b'='
+                | b':' | b'@'
+            );
+
+        let is_query_character =
+            is_pchar || byte == b'/' || byte == b'?';
+
+        if !is_query_character {
+            return Err(HttpParsingErrors::Invalidquery);
+        }
+
+        i += 1;
+    }
+
+    Ok(())
+
+}
+
+pub fn is_valid_parameter(key: &str, value: &str)-> Result<(), HttpParsingErrors>{
+
+    if key.is_empty() {
+        return Err(HttpParsingErrors::Invalidqueryparameter);
+    }
+
+    if value.is_empty() {
+        return Err(HttpParsingErrors::Invalidqueryparameter);
     }
 
     Ok(())

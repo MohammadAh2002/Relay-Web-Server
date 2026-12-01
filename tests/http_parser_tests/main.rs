@@ -6,3 +6,4 @@ mod parse_body_tests;
 mod parse_request_headers_tests;
 mod parse_request_line_tests;
 mod uri_path_tests;
+mod parse_query_parameters_tests;

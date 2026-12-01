@@ -26,6 +26,12 @@ pub enum HttpParsingErrors {
     #[error("Conflicting Content-Length and Transfer-Encoding headers")]
     ConflictingBodyHeaders,
 
+    #[error("Invalid query")]
+    Invalidquery,
+
+    #[error("Invalid query parameter")]
+    Invalidqueryparameter,
+
     #[error("Failed To Parse")]
     FailToParse,
 
@@ -43,6 +49,8 @@ impl HttpParsingErrors {
             | Self::InvalidRequestBody
             | Self::ConflictingBodyHeaders
             | Self::FailToParse
+            | Self::Invalidqueryparameter
+            | Self::Invalidquery
             | Self::InvalidPath => HttpStatus::BadRequest,
 
             Self::Io(_) => HttpStatus::InternalServerError,

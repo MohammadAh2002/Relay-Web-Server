@@ -4,3 +4,4 @@ pub mod http_response;
 pub mod parsed_request_body;
 pub mod http_error;
 pub mod parsed_path;
+pub mod query_parameter;
