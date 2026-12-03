@@ -43,15 +43,15 @@ pub fn parse_request(stream: TcpStream) -> Result<HttpRequest, HttpParsingErrors
         return Err(HttpParsingErrors::ConflictingBodyHeaders);
     }
 
-    let body_size_header = transfer_encoding
-        .or(content_length)
-        .ok_or(HttpParsingErrors::InvalidHeader)?;
-    
-    let body_result: Option<ParsedRequestBody> =
-        parse_request_body(&mut buf_reader, body_size_header)?;
+    let body_size_header = transfer_encoding.or(content_length);
+
+    let body_result: Option<ParsedRequestBody> = match body_size_header {
+        Some(header) => parse_request_body(&mut buf_reader, header)?,
+        None => None,
+    };
 
     let trailing_slash = path.ends_with('/');
-    let parsed_path = ParsedPath::new(request_target, path_segments, trailing_slash);
+    let parsed_path = ParsedPath::new(path.to_string(), path_segments, trailing_slash);
     
     let result: HttpRequest = HttpRequest::new(method, parsed_path, query_parameters, version, headers_result, body_result);
 
@@ -131,6 +131,14 @@ pub fn parse_request_headers(
         }
 
         let header: HttpHeader = process_single_header_field(&line)?;
+
+        if header.key.eq_ignore_ascii_case("content-length")
+            && headers
+                .iter()
+                .any(|h| h.key.eq_ignore_ascii_case("content-length"))
+        {
+            return Err(HttpParsingErrors::InvalidHeader);
+        }
 
         headers.insert(header);
     }
