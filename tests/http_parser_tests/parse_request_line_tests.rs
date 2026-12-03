@@ -2,6 +2,7 @@ use crate::helpers::mock_tcp_stream;
 use relay_web_server::http::enums::methods::HttpMethod;
 use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
 use relay_web_server::http::http_parser;
+use std::io::BufReader;
 
 #[cfg(test)]
 mod tests_parse_request_line_function {
@@ -122,5 +123,39 @@ mod tests_parse_request_line_function {
         let result = http_parser::parse_request(stream);
 
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn test_parse_request_line_should_reject_extra_tokens() {
+        let stream = mock_tcp_stream("GET /users HTTP/1.1 extra\r\n");
+        let mut reader = BufReader::new(&stream);
+
+        let result = http_parser::parse_request_line(&mut reader);
+
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::InvalidRequestLine
+        ));
+    }
+
+    #[test]
+    fn test_parse_request_line_should_reject_malformed_versions() {
+        for request_line in [
+            "GET /users HTTP/\r\n",
+            "GET /users HTTP/1\r\n",
+            "GET /users HTTP/1.x\r\n",
+            "GET /users HTTP/1.1.1\r\n",
+            "GET /users XYZ/1.1\r\n",
+        ] {
+            let stream = mock_tcp_stream(request_line);
+            let mut reader = BufReader::new(&stream);
+
+            let result = http_parser::parse_request_line(&mut reader);
+
+            assert!(matches!(
+                result.unwrap_err(),
+                HttpParsingErrors::InvalidRequestLine
+            ));
+        }
     }
 }

@@ -77,10 +77,35 @@ pub fn parse_request_line(
 
     let version = parts
         .next()
-        .and_then(|v| v.split('/').nth(1))
         .ok_or(HttpParsingErrors::InvalidRequestLine)?;
 
-    Ok((method, path.to_string(), version.to_string()))
+    if parts.next().is_some() {
+        return Err(HttpParsingErrors::InvalidRequestLine);
+    }
+
+    let version = parse_http_version(version)?;
+
+    Ok((method, path.to_string(), version))
+}
+
+fn parse_http_version(version: &str) -> Result<String, HttpParsingErrors> {
+    let version = version
+        .strip_prefix("HTTP/")
+        .ok_or(HttpParsingErrors::InvalidRequestLine)?;
+
+    let (major, minor) = version
+        .split_once('.')
+        .ok_or(HttpParsingErrors::InvalidRequestLine)?;
+
+    if major.is_empty()
+        || minor.is_empty()
+        || !major.bytes().all(|b| b.is_ascii_digit())
+        || !minor.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err(HttpParsingErrors::InvalidRequestLine);
+    }
+
+    Ok(version.to_string())
 }
 
 pub fn parse_request_headers(
