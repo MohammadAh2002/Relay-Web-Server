@@ -39,14 +39,23 @@ pub fn build_respone(response: HttpResponse) -> Result<Vec<u8>, HttpError>{
         .transpose()
         .map_err(|e| e.context("Failed to build response body"))?;
 
-    let headers = headers.join("\r\n");
+    let mut output = Vec::new();
+    
+    output.extend_from_slice(status_line.as_bytes());
+    output.extend_from_slice(b"\r\n");
 
-    let body = match body {
-        Some(bytes) => String::from_utf8_lossy(bytes).to_string(),
-        None => String::new(),
-    };
+    for header in &headers {
+        output.extend_from_slice(header.as_bytes());
+        output.extend_from_slice(b"\r\n");
+    }
 
-    Ok(format!("{status_line}\r\n{headers}\r\n\r\n{body}").into_bytes())
+    output.extend_from_slice(b"\r\n");
+
+    if let Some(bytes) = body {
+        output.extend_from_slice(bytes);
+    }
+
+    Ok(output)
 }
 
 pub fn build_status_line(status: &HttpStatus) -> Result<String, HttpError> {

@@ -21,21 +21,19 @@ mod tests_build_respone_function {
         let bytes = result.ok().unwrap();
         let raw = String::from_utf8_lossy(&bytes).to_string();
 
-        assert!(raw.starts_with("HTTP/1.1 200 OK\r\n"));
-        assert!(raw.contains("Content-Type: text/plain\r\n"));
-        assert!(raw.contains("\r\n\r\nhello"));
+        assert_eq!(raw, "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nhello");
     }
 
     #[test]
-    fn test_success_build_respone_without_body() {
+    fn test_success_build_respone_without_headers_or_body() {
         let response = response(HttpStatus::Ok, HashSet::new(), None);
 
         let result = response_builder::build_respone(response);
 
         assert!(result.is_ok());
 
-        let raw = String::from_utf8_lossy(&result.ok().unwrap()).to_string();
-        assert!(raw.ends_with("\r\n\r\n"));
+        let bytes = result.ok().unwrap();
+        assert_eq!(bytes, b"HTTP/1.1 200 OK\r\n\r\n".to_vec());
     }
 
     #[test]
@@ -50,5 +48,23 @@ mod tests_build_respone_function {
 
         assert!(result.is_err());
     }
-}
 
+    #[test]
+    fn test_build_respone_without_headers_should_not_emit_extra_crlf() {
+        let response = response(HttpStatus::Ok, HashSet::new(), None);
+
+        let result = response_builder::build_respone(response).ok().unwrap();
+
+        assert_eq!(result, b"HTTP/1.1 200 OK\r\n\r\n".to_vec());
+    }
+
+    #[test]
+    fn test_build_respone_should_preserve_binary_body() {
+        let binary_body = vec![0x89, 0x50, 0x4E, 0x47, 0x00, 0xFF, 0xFE];
+        let response = response(HttpStatus::Ok, HashSet::new(), Some(binary_body.clone()));
+
+        let result = response_builder::build_respone(response).ok().unwrap();
+
+        assert!(result.ends_with(&binary_body));
+    }
+}
