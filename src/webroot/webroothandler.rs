@@ -1,6 +1,5 @@
-
+use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
 
 pub fn get_files(uri: &str) -> Result<Vec<u8>> {
     if uri.is_empty() {
@@ -12,8 +11,7 @@ pub fn get_files(uri: &str) -> Result<Vec<u8>> {
         .join("webroot")
         .join("static_files");
 
-    let canonical_root = std::fs::canonicalize(&web_root)
-        .context("Failed to resolve web root")?;
+    let canonical_root = std::fs::canonicalize(&web_root).context("Failed to resolve web root")?;
 
     let relative_path = uri.strip_prefix('/').unwrap_or(uri);
 
@@ -32,15 +30,14 @@ pub fn get_files(uri: &str) -> Result<Vec<u8>> {
 
     let file = canonical_root.join(requested_path);
 
-    let canonical_file = std::fs::canonicalize(&file)
-        .context("File not found or cannot be accessed")?;
+    let canonical_file =
+        std::fs::canonicalize(&file).context("File not found or cannot be accessed")?;
 
     if !canonical_file.starts_with(&canonical_root) {
         bail!("Access denied");
     }
 
-    let content = std::fs::read(&canonical_file)
-        .context("Failed to read file")?;
+    let content = std::fs::read(&canonical_file).context("Failed to read file")?;
 
     Ok(content)
 }

@@ -35,7 +35,7 @@ impl ConfigurationManager {
             .entry("port".to_string())
             .or_insert(serde_json::json!("0"));
 
-       self.configurations
+        self.configurations
             .entry("threads_number".to_string())
             .or_insert(serde_json::json!(Self::get_default_threads_number()));
     }
@@ -65,5 +65,3 @@ impl ConfigurationManager {
             .unwrap_or(5)
     }
 }
-
-

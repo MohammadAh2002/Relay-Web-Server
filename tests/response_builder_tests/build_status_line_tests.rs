@@ -20,7 +20,7 @@ mod tests_build_status_line_function {
     }
 
     #[test]
-    fn test_fail_build_status_line_default_status() {  
+    fn test_fail_build_status_line_default_status() {
         let result = response_builder::build_status_line(&HttpStatus::Default);
         assert!(result.is_err());
     }

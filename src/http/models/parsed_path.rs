@@ -5,13 +5,8 @@ pub struct ParsedPath {
     pub trailing_slash: bool,
 }
 
-
 impl ParsedPath {
-    pub fn new(
-        raw: String,
-        segments: Vec<String>,
-        trailing_slash: bool,
-    ) -> Self {
+    pub fn new(raw: String, segments: Vec<String>, trailing_slash: bool) -> Self {
         Self {
             raw: raw,
             segments: segments,

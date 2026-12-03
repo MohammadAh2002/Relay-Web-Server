@@ -12,7 +12,11 @@ pub fn header(key: &str, value: &str) -> HttpHeader {
     }
 }
 
-pub fn response(status: HttpStatus, headers: HashSet<HttpHeader>, body: Option<Vec<u8>>) -> HttpResponse {
+pub fn response(
+    status: HttpStatus,
+    headers: HashSet<HttpHeader>,
+    body: Option<Vec<u8>>,
+) -> HttpResponse {
     HttpResponse {
         status,
         headers,

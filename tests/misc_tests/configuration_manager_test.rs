@@ -67,7 +67,10 @@ mod tests {
     fn test_defaults_are_applied_for_empty_config() {
         let manager = manager_for_json("{}").unwrap();
 
-        assert_eq!(manager.get_value("host").unwrap().as_str(), Some("127.0.0.1"));
+        assert_eq!(
+            manager.get_value("host").unwrap().as_str(),
+            Some("127.0.0.1")
+        );
         assert_eq!(manager.get_value("port").unwrap().as_str(), Some("0"));
         assert_eq!(
             manager.get_value("threads_number").unwrap().as_u64(),
@@ -81,7 +84,14 @@ mod tests {
 
         assert_eq!(manager.get_value("host").unwrap().as_str(), Some("0.0.0.0"));
         assert_eq!(manager.get_value("port").unwrap().as_str(), Some("0"));
-        assert!(manager.get_value("threads_number").unwrap().as_u64().unwrap() > 0);
+        assert!(
+            manager
+                .get_value("threads_number")
+                .unwrap()
+                .as_u64()
+                .unwrap()
+                > 0
+        );
     }
 
     #[test]

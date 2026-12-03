@@ -5,7 +5,7 @@ pub enum HttpStatus {
     BadRequest,
     NotFound,
     InternalServerError,
-    Default
+    Default,
 }
 
 impl HttpStatus {
@@ -16,7 +16,7 @@ impl HttpStatus {
             Self::BadRequest => 400,
             Self::NotFound => 404,
             Self::InternalServerError => 500,
-            Self::Default => 0
+            Self::Default => 0,
         }
     }
 
@@ -27,7 +27,7 @@ impl HttpStatus {
             Self::BadRequest => "Bad Request",
             Self::NotFound => "Not Found",
             Self::InternalServerError => "Internal Server Error",
-            Self::Default => "Default"
+            Self::Default => "Default",
         }
     }
 }

@@ -21,7 +21,10 @@ mod tests_build_respone_function {
         let bytes = result.ok().unwrap();
         let raw = String::from_utf8_lossy(&bytes).to_string();
 
-        assert_eq!(raw, "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nhello");
+        assert_eq!(
+            raw,
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nhello"
+        );
     }
 
     #[test]

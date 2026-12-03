@@ -22,9 +22,15 @@ mod tests {
     #[test]
     fn test_invalid_hosts() {
         // random host name
-        assert!(TcpListenerBuilder::build("abc", "0").is_err(), "Invalid host");
+        assert!(
+            TcpListenerBuilder::build("abc", "0").is_err(),
+            "Invalid host"
+        );
         // IPV6
-        assert!(TcpListenerBuilder::build("::1", "0").is_err(), "Invalid host");
+        assert!(
+            TcpListenerBuilder::build("::1", "0").is_err(),
+            "Invalid host"
+        );
         // out of range
         assert!(
             TcpListenerBuilder::build("999.999.999.999", "0").is_err(),

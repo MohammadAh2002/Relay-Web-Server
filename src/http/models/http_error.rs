@@ -1,5 +1,5 @@
-use std::fmt;
 use crate::http::enums::status_code::HttpStatus;
+use std::fmt;
 
 pub struct HttpError {
     pub status: HttpStatus,

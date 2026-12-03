@@ -37,12 +37,13 @@ fn main() {
                 .unwrap(),
         );
 
-        let pool = thread_pool_builder::ThreadPool::new(
+    let pool = thread_pool_builder::ThreadPool::new(
         SERVER_CONFIGS
-                .get_value("threads_number")
-                .and_then(|value| value.as_u64())
-                .map(|value| value as usize).unwrap()
-        );
+            .get_value("threads_number")
+            .and_then(|value| value.as_u64())
+            .map(|value| value as usize)
+            .unwrap(),
+    );
 
     println!("Waiting for requests...\n\n");
 

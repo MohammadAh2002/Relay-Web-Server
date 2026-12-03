@@ -5,12 +5,12 @@ use std::{
 
 use std::collections::HashSet;
 
-use crate::http::{enums::parse_errors::HttpParsingErrors, models::parsed_path::{ParsedPath}};
 use crate::http::enums::methods::HttpMethod;
 use crate::http::models::http_header::HttpHeader;
 use crate::http::models::http_request::HttpRequest;
 use crate::http::models::parsed_request_body::ParsedRequestBody;
 use crate::http::models::query_parameter::QueryParameter;
+use crate::http::{enums::parse_errors::HttpParsingErrors, models::parsed_path::ParsedPath};
 
 pub fn parse_request(stream: TcpStream) -> Result<HttpRequest, HttpParsingErrors> {
     let mut buf_reader: BufReader<&TcpStream> = BufReader::new(&stream);
@@ -52,8 +52,15 @@ pub fn parse_request(stream: TcpStream) -> Result<HttpRequest, HttpParsingErrors
 
     let trailing_slash = path.ends_with('/');
     let parsed_path = ParsedPath::new(path.to_string(), path_segments, trailing_slash);
-    
-    let result: HttpRequest = HttpRequest::new(method, parsed_path, query_parameters, version, headers_result, body_result);
+
+    let result: HttpRequest = HttpRequest::new(
+        method,
+        parsed_path,
+        query_parameters,
+        version,
+        headers_result,
+        body_result,
+    );
 
     Ok(result)
 }
@@ -67,19 +74,13 @@ pub fn parse_request_line(
 
     let mut parts = request_line.split_whitespace();
 
-    let method = parts
-        .next()
-        .ok_or(HttpParsingErrors::InvalidRequestLine)?;
+    let method = parts.next().ok_or(HttpParsingErrors::InvalidRequestLine)?;
 
     let method: HttpMethod = method.parse()?;
 
-    let path = parts
-        .next()
-        .ok_or(HttpParsingErrors::InvalidRequestLine)?;
+    let path = parts.next().ok_or(HttpParsingErrors::InvalidRequestLine)?;
 
-    let version = parts
-        .next()
-        .ok_or(HttpParsingErrors::InvalidRequestLine)?;
+    let version = parts.next().ok_or(HttpParsingErrors::InvalidRequestLine)?;
 
     if parts.next().is_some() {
         return Err(HttpParsingErrors::InvalidRequestLine);
@@ -152,7 +153,10 @@ pub fn parse_request_body(
 ) -> Result<Option<ParsedRequestBody>, HttpParsingErrors> {
     if body_size_header.key.eq_ignore_ascii_case("Content-Length") {
         return proccess_content_length(buf_reader, body_size_header);
-    } else if body_size_header.key.eq_ignore_ascii_case("Transfer-Encoding") {
+    } else if body_size_header
+        .key
+        .eq_ignore_ascii_case("Transfer-Encoding")
+    {
         return proccess_teransfer_encoding(buf_reader, body_size_header);
     }
 
@@ -169,29 +173,29 @@ pub fn process_single_header_field(header: &str) -> Result<HttpHeader, HttpParsi
     if key.is_empty() {
         return Err(HttpParsingErrors::InvalidHeader);
     }
- 
-    let valid_token = key.bytes().all(|b| {
-        b.is_ascii_alphanumeric()
-            || b"!#$%&'*+-.^_`|~".contains(&b)
-    });
+
+    let valid_token = key
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b));
 
     if !valid_token {
-         return Err(HttpParsingErrors::InvalidHeader);
+        return Err(HttpParsingErrors::InvalidHeader);
     }
 
     if value.contains('\r') || value.contains('\n') {
-         return Err(HttpParsingErrors::InvalidHeader);
+        return Err(HttpParsingErrors::InvalidHeader);
     }
 
-    if value.bytes().any(|b| {
-        (b < 0x20 && b != b'\t') || b == 0x7F
-    }) {
-         return Err(HttpParsingErrors::InvalidHeader);
+    if value.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7F) {
+        return Err(HttpParsingErrors::InvalidHeader);
     }
 
     let value = value.trim_matches([' ', '\t']);
 
-    Ok(HttpHeader { key: key.to_string(), value: value.to_string() })
+    Ok(HttpHeader {
+        key: key.to_string(),
+        value: value.to_string(),
+    })
 }
 
 fn proccess_content_length(
@@ -241,8 +245,8 @@ fn proccess_teransfer_encoding(
             .split_once(';')
             .unwrap_or((chunk_size_line, ""));
 
-        let chunk_size = usize::from_str_radix(size, 16)
-            .map_err(|_| HttpParsingErrors::InvalidRequestBody)?;
+        let chunk_size =
+            usize::from_str_radix(size, 16).map_err(|_| HttpParsingErrors::InvalidRequestBody)?;
 
         if chunk_size == 0 {
             // read trailer field
@@ -311,19 +315,13 @@ fn proccess_trailer(
     }
 }
 
-pub fn parse_uri_path(path: &str) -> Result<Vec<String>, HttpParsingErrors>{
-
+pub fn parse_uri_path(path: &str) -> Result<Vec<String>, HttpParsingErrors> {
     is_valid_uri_path(path)?;
 
-   Ok(path
-        .split('/')
-        .skip(1)
-        .map(str::to_owned)
-        .collect())
+    Ok(path.split('/').skip(1).map(str::to_owned).collect())
 }
 
 pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
-   
     if !path.starts_with('/') {
         return Err(HttpParsingErrors::InvalidPath);
     }
@@ -332,7 +330,6 @@ pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
     let mut i = 0;
 
     while i < bytes.len() {
-
         let byte = bytes[i];
 
         if byte == b'/' {
@@ -352,15 +349,25 @@ pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
             continue;
         }
 
-        let is_pchar =
-            byte.is_ascii_alphanumeric()
+        let is_pchar = byte.is_ascii_alphanumeric()
             || matches!(
                 byte,
-                b'-' | b'.' | b'_' | b'~'
-                | b'!' | b'$' | b'&' | b'\''
-                | b'(' | b')' | b'*' | b'+'
-                | b',' | b';' | b'='
-                | b':' | b'@'
+                b'-' | b'.'
+                    | b'_'
+                    | b'~'
+                    | b'!'
+                    | b'$'
+                    | b'&'
+                    | b'\''
+                    | b'('
+                    | b')'
+                    | b'*'
+                    | b'+'
+                    | b','
+                    | b';'
+                    | b'='
+                    | b':'
+                    | b'@'
             );
 
         if !is_pchar {
@@ -373,36 +380,28 @@ pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
     Ok(())
 }
 
-pub fn parse_query_parameters(query: &str)-> Result<Vec<QueryParameter>, HttpParsingErrors>{
-
+pub fn parse_query_parameters(query: &str) -> Result<Vec<QueryParameter>, HttpParsingErrors> {
     is_valid_uri_query(query)?;
 
     let mut result: Vec<QueryParameter> = Vec::new();
 
-    for parameter in query.split('&'){
-
+    for parameter in query.split('&') {
         match parameter.split_once('=') {
             Some((key, value)) => {
-
                 is_valid_parameter(key, value)?;
 
-                result.push(
-                    QueryParameter::new(key.to_string(), value.to_string())
-                );
+                result.push(QueryParameter::new(key.to_string(), value.to_string()));
             }
             None => {
                 return Err(HttpParsingErrors::Invalidqueryparameter);
-
             }
         }
     }
 
     Ok(result)
-
 }
 
-pub fn is_valid_uri_query(query: &str)-> Result<(), HttpParsingErrors>{
-    
+pub fn is_valid_uri_query(query: &str) -> Result<(), HttpParsingErrors> {
     let bytes = query.as_bytes();
     let mut i = 0;
 
@@ -421,19 +420,28 @@ pub fn is_valid_uri_query(query: &str)-> Result<(), HttpParsingErrors>{
             continue;
         }
 
-        let is_pchar =
-            byte.is_ascii_alphanumeric()
+        let is_pchar = byte.is_ascii_alphanumeric()
             || matches!(
                 byte,
-                b'-' | b'.' | b'_' | b'~'
-                | b'!' | b'$' | b'&' | b'\''
-                | b'(' | b')' | b'*' | b'+'
-                | b',' | b';' | b'='
-                | b':' | b'@'
+                b'-' | b'.'
+                    | b'_'
+                    | b'~'
+                    | b'!'
+                    | b'$'
+                    | b'&'
+                    | b'\''
+                    | b'('
+                    | b')'
+                    | b'*'
+                    | b'+'
+                    | b','
+                    | b';'
+                    | b'='
+                    | b':'
+                    | b'@'
             );
 
-        let is_query_character =
-            is_pchar || byte == b'/' || byte == b'?';
+        let is_query_character = is_pchar || byte == b'/' || byte == b'?';
 
         if !is_query_character {
             return Err(HttpParsingErrors::Invalidquery);
@@ -443,11 +451,9 @@ pub fn is_valid_uri_query(query: &str)-> Result<(), HttpParsingErrors>{
     }
 
     Ok(())
-
 }
 
-pub fn is_valid_parameter(key: &str, value: &str)-> Result<(), HttpParsingErrors>{
-
+pub fn is_valid_parameter(key: &str, value: &str) -> Result<(), HttpParsingErrors> {
     if key.is_empty() {
         return Err(HttpParsingErrors::Invalidqueryparameter);
     }

@@ -22,10 +22,12 @@ mod tests_parse_request_headers_function {
 
         let request = result.unwrap();
         assert!(request.headers.iter().any(|header| header.key == "Host"));
-        assert!(request
-            .headers
-            .iter()
-            .any(|header| header.key.eq_ignore_ascii_case("content-length")));
+        assert!(
+            request
+                .headers
+                .iter()
+                .any(|header| header.key.eq_ignore_ascii_case("content-length"))
+        );
     }
 
     #[test]
@@ -77,9 +79,6 @@ mod tests_parse_request_headers_function {
             HttpParsingErrors::InvalidHeader
         ));
     }
-
-
-
 }
 
 #[cfg(test)]
@@ -246,4 +245,3 @@ mod tests_process_single_header_field {
         assert!(matches!(result, Err(HttpParsingErrors::InvalidHeader)));
     }
 }
-

@@ -1,5 +1,5 @@
-use relay_web_server::http::http_parser;
 use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
+use relay_web_server::http::http_parser;
 
 #[cfg(test)]
 mod tests_query_parameters {
@@ -27,8 +27,7 @@ mod tests_query_parameters {
 
     #[test]
     fn test_parse_duplicate_parameters() {
-        let result =
-            http_parser::parse_query_parameters("tag=rust&tag=networking").unwrap();
+        let result = http_parser::parse_query_parameters("tag=rust&tag=networking").unwrap();
 
         assert_eq!(result.len(), 2);
         assert_eq!(result[0].key, "tag");
@@ -39,8 +38,7 @@ mod tests_query_parameters {
 
     #[test]
     fn test_parse_parameter_with_multiple_equal_signs() {
-        let result =
-            http_parser::parse_query_parameters("q=hello=world").unwrap();
+        let result = http_parser::parse_query_parameters("q=hello=world").unwrap();
 
         assert_eq!(result[0].key, "q");
         assert_eq!(result[0].value, "hello=world");
@@ -48,8 +46,7 @@ mod tests_query_parameters {
 
     #[test]
     fn test_parse_percent_encoded_value() {
-        let result =
-            http_parser::parse_query_parameters("q=hello%20world").unwrap();
+        let result = http_parser::parse_query_parameters("q=hello%20world").unwrap();
 
         assert_eq!(result[0].value, "hello%20world");
     }
@@ -222,15 +219,3 @@ mod tests_valid_parameter {
         assert!(http_parser::is_valid_parameter("", "").is_err());
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-

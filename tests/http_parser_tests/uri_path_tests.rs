@@ -208,10 +208,7 @@ mod tests_uri_path {
         let result = http_parser::parse_uri_path("/users/profile/settings");
 
         assert!(result.is_ok());
-        assert_eq!(
-            result.unwrap(),
-            vec!["users", "profile", "settings"]
-        );
+        assert_eq!(result.unwrap(), vec!["users", "profile", "settings"]);
     }
 
     #[test]
@@ -219,10 +216,7 @@ mod tests_uri_path {
         let result = http_parser::parse_uri_path("/users/profile/");
 
         assert!(result.is_ok());
-        assert_eq!(
-            result.unwrap(),
-            vec!["users", "profile", ""]
-        );
+        assert_eq!(result.unwrap(), vec!["users", "profile", ""]);
     }
 
     #[test]
@@ -230,10 +224,7 @@ mod tests_uri_path {
         let result = http_parser::parse_uri_path("/users//profile");
 
         assert!(result.is_ok());
-        assert_eq!(
-            result.unwrap(),
-            vec!["users", "", "profile"]
-        );
+        assert_eq!(result.unwrap(), vec!["users", "", "profile"]);
     }
 
     #[test]
@@ -241,10 +232,7 @@ mod tests_uri_path {
         let result = http_parser::parse_uri_path("/users%2Fprofile");
 
         assert!(result.is_ok());
-        assert_eq!(
-            result.unwrap(),
-            vec!["users%2Fprofile"]
-        );
+        assert_eq!(result.unwrap(), vec!["users%2Fprofile"]);
     }
 
     #[test]
@@ -252,40 +240,27 @@ mod tests_uri_path {
         let result = http_parser::parse_uri_path("/a/b/c/d");
 
         assert!(result.is_ok());
-        assert_eq!(
-            result.unwrap(),
-            vec!["a", "b", "c", "d"]
-        );
+        assert_eq!(result.unwrap(), vec!["a", "b", "c", "d"]);
     }
-
 
     #[test]
     fn test_parse_invalid_path() {
         let result = http_parser::parse_uri_path("users/profile");
 
-        assert!(matches!(
-            result,
-            Err(HttpParsingErrors::InvalidPath)
-        ));
+        assert!(matches!(result, Err(HttpParsingErrors::InvalidPath)));
     }
 
     #[test]
     fn test_parse_path_with_invalid_percent_encoding() {
         let result = http_parser::parse_uri_path("/users/%GG");
 
-        assert!(matches!(
-            result,
-            Err(HttpParsingErrors::InvalidPath)
-        ));
+        assert!(matches!(result, Err(HttpParsingErrors::InvalidPath)));
     }
 
     #[test]
     fn test_parse_path_with_invalid_character() {
         let result = http_parser::parse_uri_path("/users profile");
 
-        assert!(matches!(
-            result,
-            Err(HttpParsingErrors::InvalidPath)
-        ));
+        assert!(matches!(result, Err(HttpParsingErrors::InvalidPath)));
     }
 }

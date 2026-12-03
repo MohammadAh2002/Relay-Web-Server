@@ -9,15 +9,10 @@ mod tests_write_respone_function {
 
     #[test]
     fn test_success_write_respone() {
-
         let mut headers = HashSet::new();
         headers.insert(header("Content-Type", "application/json"));
 
-        let response = response(
-            HttpStatus::Ok,
-            headers,
-            Some(b"{\"ok\":true}".to_vec()),
-        );
+        let response = response(HttpStatus::Ok, headers, Some(b"{\"ok\":true}".to_vec()));
 
         let (stream, rx) = mock_tcp_stream_read();
 

@@ -4,12 +4,8 @@ pub struct QueryParameter {
     pub value: String,
 }
 
-
 impl QueryParameter {
-    pub fn new(
-        key: String,
-        value: String,
-    ) -> Self {
+    pub fn new(key: String, value: String) -> Self {
         Self {
             key: key,
             value: value,

@@ -18,7 +18,7 @@ mod tests_error_status_code {
             HttpParsingErrors::FailToParse,
             HttpParsingErrors::Invalidqueryparameter,
             HttpParsingErrors::Invalidquery,
-            HttpParsingErrors::InvalidPath
+            HttpParsingErrors::InvalidPath,
         ];
 
         for error in client_errors {
