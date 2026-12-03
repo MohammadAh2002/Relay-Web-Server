@@ -1,4 +1,12 @@
 use relay_web_server::configs::configuration_manager::ConfigurationManager;
+use std::error::Error;
+
+fn manager_for_json(json: &str) -> Result<ConfigurationManager, Box<dyn Error>> {
+    let file = tempfile::NamedTempFile::new()?;
+    std::fs::write(file.path(), json)?;
+
+    ConfigurationManager::new(Some(file.path().to_str().unwrap()))
+}
 
 #[cfg(test)]
 mod tests {
@@ -6,91 +14,78 @@ mod tests {
 
     #[test]
     fn parse_configurations() {
-        let json = r#"{
-            "host": "127.0.0.1",
-            "port": "8080",
-            "threads_number": 5
-        }"#;
-
-        let file = tempfile::NamedTempFile::new().unwrap();
-
-        std::fs::write(file.path(), json).unwrap();
-
-        let result = ConfigurationManager::new(Some(file.path().to_str().unwrap()));
+        let result = manager_for_json(
+            r#"{
+                "host": "127.0.0.1",
+                "port": "8080",
+                "threads_number": 5
+            }"#,
+        );
 
         assert!(result.is_ok());
     }
 
     #[test]
     fn fail_to_parse_configurations() {
-        let json = r#"{
-            "host": "127.0.0.1"
-            "port": "8080"
-        }"#;
+        let result = manager_for_json(
+            r#"{
+                "host": "127.0.0.1"
+                "port": "8080"
+            }"#,
+        );
 
-        let file = tempfile::NamedTempFile::new().unwrap();
+        assert!(result.is_err());
+    }
 
-        std::fs::write(file.path(), json).unwrap();
-
-        let result = ConfigurationManager::new(Some(file.path().to_str().unwrap()));
+    #[test]
+    fn missing_config_file_is_an_error() {
+        let result = ConfigurationManager::new(Some("definitely/missing/config.json"));
 
         assert!(result.is_err());
     }
 
     #[test]
     fn test_cleaning_functionality() {
-        let json = r#"{
-            "host": "127.0.0.1",
-            "port": "8080",
-            "threads_number": 5,
-            "ShoudBeDeleted": true
-        }"#;
+        let manager = manager_for_json(
+            r#"{
+                "host": "127.0.0.1",
+                "port": "8080",
+                "threads_number": 5,
+                "ShoudBeDeleted": true
+            }"#,
+        )
+        .unwrap();
 
-        let file = tempfile::NamedTempFile::new().unwrap();
-
-        std::fs::write(file.path(), json).unwrap();
-
-        let result = ConfigurationManager::new(Some(file.path().to_str().unwrap()));
-
-        let mut instance: ConfigurationManager = result.unwrap();
-
-        instance.clean_configurations();
-
-        instance.get_value("ShoudBeDeleted");
-
-        assert!(instance.get_value("ShoudBeDeleted").is_none());
-        assert!(instance.get_value("host").is_some());
-        assert!(instance.get_value("port").is_some());
-        assert!(instance.get_value("threads_number").is_some());
-
-        assert_eq!(instance.get_value("threads_number").unwrap(), 5)
-    }
-
-    #[test]
-    fn test_defaults_configurations_functionality() {
-        let manager = ConfigurationManager::new(None).unwrap();
-
+        assert!(manager.get_value("ShoudBeDeleted").is_none());
         assert!(manager.get_value("host").is_some());
         assert!(manager.get_value("port").is_some());
+        assert!(manager.get_value("threads_number").is_some());
+        assert_eq!(manager.get_value("threads_number").unwrap(), 5);
     }
 
     #[test]
-    fn test_default_configuration_values() {
-        let manager = ConfigurationManager::new(None).unwrap();
+    fn test_defaults_are_applied_for_empty_config() {
+        let manager = manager_for_json("{}").unwrap();
 
+        assert_eq!(manager.get_value("host").unwrap().as_str(), Some("127.0.0.1"));
+        assert_eq!(manager.get_value("port").unwrap().as_str(), Some("0"));
         assert_eq!(
-            manager.get_value("host").unwrap(),
-            &serde_json::json!("127.0.0.1")
+            manager.get_value("threads_number").unwrap().as_u64(),
+            Some(ConfigurationManager::get_default_threads_number() as u64)
         );
+    }
 
-        assert!(manager.get_value("threads_number").unwrap().as_u64().is_some());
-        
+    #[test]
+    fn test_defaults_are_applied_for_partial_config() {
+        let manager = manager_for_json(r#"{"host":"0.0.0.0"}"#).unwrap();
+
+        assert_eq!(manager.get_value("host").unwrap().as_str(), Some("0.0.0.0"));
+        assert_eq!(manager.get_value("port").unwrap().as_str(), Some("0"));
+        assert!(manager.get_value("threads_number").unwrap().as_u64().unwrap() > 0);
     }
 
     #[test]
     fn test_get_default_threads_number() {
-        let result = ConfigurationManager::get_default_threads_number();
-
-        assert!(result > 0);
+        assert!(ConfigurationManager::get_default_threads_number() > 0);
     }
 }

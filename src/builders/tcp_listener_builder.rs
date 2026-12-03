@@ -13,9 +13,9 @@ impl TcpListenerBuilder {
 
         let addr = format!("{host}:{port}");
 
-        let listener: TcpListener = TcpListener::bind(addr).unwrap();
+        let listener = TcpListener::bind(addr)?;
 
-        println!("Server run: {}", listener.local_addr().unwrap());
+        println!("Server run: {}", listener.local_addr()?);
 
         Ok(listener)
     }
