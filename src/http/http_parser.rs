@@ -31,11 +31,13 @@ pub fn parse_request(stream: TcpStream) -> Result<HttpRequest, HttpParsingErrors
 
     let headers_result: HashSet<HttpHeader> = parse_request_headers(&mut buf_reader)?;
 
-    let content_length = headers_result.iter().find(|h| h.key.eq("Content-Length"));
+    let content_length = headers_result
+        .iter()
+        .find(|h| h.key.eq_ignore_ascii_case("Content-Length"));
 
     let transfer_encoding = headers_result
         .iter()
-        .find(|h| h.key.eq("Transfer-Encoding"));
+        .find(|h| h.key.eq_ignore_ascii_case("Transfer-Encoding"));
 
     if content_length.is_some() && transfer_encoding.is_some() {
         return Err(HttpParsingErrors::ConflictingBodyHeaders);
@@ -140,9 +142,9 @@ pub fn parse_request_body(
     buf_reader: &mut BufReader<&TcpStream>,
     body_size_header: &HttpHeader,
 ) -> Result<Option<ParsedRequestBody>, HttpParsingErrors> {
-    if body_size_header.key.eq("Content-Length") {
+    if body_size_header.key.eq_ignore_ascii_case("Content-Length") {
         return proccess_content_length(buf_reader, body_size_header);
-    } else if body_size_header.key.eq("Transfer-Encoding") {
+    } else if body_size_header.key.eq_ignore_ascii_case("Transfer-Encoding") {
         return proccess_teransfer_encoding(buf_reader, body_size_header);
     }
 
@@ -214,7 +216,7 @@ fn proccess_teransfer_encoding(
     buf_reader: &mut BufReader<&TcpStream>,
     body_size_header: &HttpHeader,
 ) -> Result<Option<ParsedRequestBody>, HttpParsingErrors> {
-    if body_size_header.value != "chunked" {
+    if !body_size_header.value.eq_ignore_ascii_case("chunked") {
         return Err(HttpParsingErrors::InvalidRequestBody);
     }
 
@@ -283,6 +285,13 @@ fn proccess_trailer(
         }
 
         let trailer = process_single_header_field(&trailer_line)?;
+
+        if ["content-length", "transfer-encoding", "host"]
+            .iter()
+            .any(|f| trailer.key.eq_ignore_ascii_case(f))
+        {
+            return Err(HttpParsingErrors::InvalidRequestBody);
+        }
 
         trailers.push(trailer);
     }

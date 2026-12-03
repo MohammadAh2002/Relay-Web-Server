@@ -337,7 +337,7 @@ mod tests_parse_body_function {
     }
 
     #[test]
-    fn test_request_with_case_sensetive_content_length_and_transfer_encoding_headers() {
+    fn test_parse_body_parses_lowercase_header_names() {
         let request_body = "{\"name\":\"mohammad\",\"age\":24,\"city\":\"Jerusalem\"}";
 
         let stream = mock_tcp_stream(request_body);
@@ -353,8 +353,8 @@ mod tests_parse_body_function {
 
         assert!(result.is_ok());
 
-        let parsed = result.unwrap();
-        assert!(parsed.is_none());
+        let parsed = result.unwrap().unwrap();
+        assert_eq!(parsed.body.as_ref().unwrap().len(), request_body.len());
 
         let request_body = "13\r\n{\"name\":\"mohammad\",\r\n\
             1C\r\n\"age\":24,\"city\":\"Jerusalem\"}\r\n\
@@ -373,8 +373,11 @@ mod tests_parse_body_function {
 
         assert!(result.is_ok());
 
-        let parsed = result.unwrap();
-        assert!(parsed.is_none());
+        let parsed = result.unwrap().unwrap();
+        assert_eq!(
+            parsed.body.as_ref().unwrap(),
+            b"{\"name\":\"mohammad\",\"age\":24,\"city\":\"Jerusalem\"}"
+        );
     }
 
     #[test]
@@ -414,5 +417,71 @@ mod tests_parse_body_function {
             http_parser::parse_request_body(&mut buf_reader, &transfer_encoding("chunked"));
 
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn test_parse_body_header_names_should_be_case_insensitive() {
+        let request_body = "{\"name\":\"mohammad\",\"age\":24,\"city\":\"Jerusalem\"}";
+
+        let stream = mock_tcp_stream(request_body);
+        let mut buf_reader = BufReader::new(&stream);
+
+        let result = http_parser::parse_request_body(
+            &mut buf_reader,
+            &HttpHeader {
+                key: "content-length".to_string(),
+                value: request_body.len().to_string(),
+            },
+        );
+
+        assert!(result.is_ok());
+        assert_eq!(
+            result.unwrap().unwrap().body.as_ref().unwrap().len(),
+            request_body.len()
+        );
+
+        let request_body = "4\r\nWiki\r\n0\r\n\r\n";
+
+        let stream = mock_tcp_stream(request_body);
+        let mut buf_reader = BufReader::new(&stream);
+
+        let result = http_parser::parse_request_body(
+            &mut buf_reader,
+            &HttpHeader {
+                key: "transfer-encoding".to_string(),
+                value: "chunked".to_string(),
+            },
+        );
+
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap().unwrap().body.as_ref().unwrap(), b"Wiki");
+    }
+
+    #[test]
+    fn test_transfer_encoding_chunked_should_be_case_insensitive() {
+        let request_body = "4\r\nWiki\r\n0\r\n\r\n";
+
+        let stream = mock_tcp_stream(request_body);
+        let mut buf_reader = BufReader::new(&stream);
+
+        let result =
+            http_parser::parse_request_body(&mut buf_reader, &transfer_encoding("Chunked"));
+
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap().unwrap().body.as_ref().unwrap(), b"Wiki");
+    }
+
+    #[test]
+    fn test_forbidden_trailer_fields_should_be_rejected() {
+        for trailer in ["Content-Length: 5", "Host: evil.example"] {
+            let request_body = format!("4\r\nWiki\r\n0\r\n{trailer}\r\n\r\n");
+            let stream = mock_tcp_stream(&request_body);
+            let mut buf_reader = BufReader::new(&stream);
+
+            let result =
+                http_parser::parse_request_body(&mut buf_reader, &transfer_encoding("chunked"));
+
+            assert!(result.is_err(), "expected error for trailer {trailer}");
+        }
     }
 }

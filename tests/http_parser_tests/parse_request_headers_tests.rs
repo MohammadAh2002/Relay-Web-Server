@@ -14,61 +14,68 @@ mod tests_parse_request_headers_function {
             Content-Length: 0\r\n\
             \r\n";
 
-        // 2. Create a TCP stream containing the request
         let stream = mock_tcp_stream(request);
 
         let result = http_parser::parse_request(stream);
 
         assert!(result.is_ok());
+
+        let request = result.unwrap();
+        assert!(request.headers.iter().any(|header| header.key == "Host"));
+        assert!(request
+            .headers
+            .iter()
+            .any(|header| header.key.eq_ignore_ascii_case("content-length")));
     }
 
     #[test]
     fn test_parse_one_wrong_header() {
-        let request = "GET /users\r\n\
-         Host:\r\n\
-        Accept: application/json\r\n\
-        Content-Length: 10\r\n\
-        \r\n";
+        let request = "GET /users HTTP/1.1\r\n\
+            Bad Header: value\r\n\
+            Content-Length: 0\r\n\
+            \r\n";
 
-        // 2. Create a TCP stream containing the request
         let stream = mock_tcp_stream(request);
 
         let result = http_parser::parse_request(stream);
 
-        assert!(result.is_err());
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::InvalidHeader
+        ));
     }
 
     #[test]
     fn test_parse_eof_header() {
-        let request = "GET /users\r\n\
-        Host:\r\n\
-        \r\n
-        Accept: application/json\r\n\
-        Content-Length: 10\r\n\
-        \r\n";
+        let request = "GET /users HTTP/1.1\r\n\
+            Host: localhost\r\n";
 
-        // 2. Create a TCP stream containing the request
         let stream = mock_tcp_stream(request);
 
         let result = http_parser::parse_request(stream);
 
-        assert!(result.is_err());
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::InvalidHeader
+        ));
     }
 
     #[test]
-    fn test_parse_no_new_lines_between_headers() {
-        let request = "GET /users\r\n\
-        Host:\r\n\
-        Accept: application/json\
-        Content-Length: 10\r\n\
-        \r\n";
+    fn test_parse_header_missing_colon() {
+        let request = "GET /users HTTP/1.1\r\n\
+            Host: localhost\r\n\
+            Accept application/json\r\n\
+            Content-Length: 0\r\n\
+            \r\n";
 
-        // 2. Create a TCP stream containing the request
         let stream = mock_tcp_stream(request);
 
         let result = http_parser::parse_request(stream);
 
-        assert!(result.is_err());
+        assert!(matches!(
+            result.unwrap_err(),
+            HttpParsingErrors::InvalidHeader
+        ));
     }
 
 
