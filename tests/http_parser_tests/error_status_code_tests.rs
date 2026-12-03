@@ -16,6 +16,8 @@ mod tests_error_status_code {
             HttpParsingErrors::InvalidRequestBody,
             HttpParsingErrors::ConflictingBodyHeaders,
             HttpParsingErrors::FailToParse,
+            HttpParsingErrors::Invalidqueryparameter,
+            HttpParsingErrors::Invalidquery,
             HttpParsingErrors::InvalidPath
         ];
 
