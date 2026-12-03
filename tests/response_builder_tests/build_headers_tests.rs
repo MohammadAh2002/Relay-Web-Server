@@ -51,6 +51,16 @@ mod tests_build_headers_function {
 
         assert!(result.is_err());
     }
+
+    #[test]
+    fn test_fail_build_headers_key_containing_colon() {
+        let mut headers = HashSet::new();
+        headers.insert(header("Bad:Key", "value"));
+
+        let result = response_builder::build_headers(&headers);
+
+        assert!(result.is_err());
+    }
 }
 
 #[cfg(test)]

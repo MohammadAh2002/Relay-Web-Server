@@ -67,6 +67,13 @@ pub fn build_headers(headers: &HashSet<HttpHeader>)-> Result<Vec<String>, HttpEr
 
     for header in headers{
 
+        if header.key.contains(':') {
+            return Err(HttpError::new(
+                HttpStatus::InternalServerError,
+                "Header name cannot contain ':'",
+            ));
+        }
+
         headers_list.push(format!("{}: {}", header.key, header.value));
 
     }
