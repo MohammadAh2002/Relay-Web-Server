@@ -1,15 +1,14 @@
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
 
-pub fn get_files(uri: &str) -> Result<Vec<u8>> {
+pub fn serve_file(uri: &str) -> Result<Vec<u8>> {
     if uri.is_empty() {
         bail!("File path can't be empty");
     }
 
     let web_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("src")
-        .join("webroot")
-        .join("static_files");
+        .join("webroot");
 
     let canonical_root = std::fs::canonicalize(&web_root).context("Failed to resolve web root")?;
 
