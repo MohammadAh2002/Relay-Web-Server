@@ -12,8 +12,8 @@ use crate::http::models::parsed_request_body::ParsedRequestBody;
 use crate::http::models::query_parameter::QueryParameter;
 use crate::http::{enums::parse_errors::HttpParsingErrors, models::parsed_path::ParsedPath};
 
-pub fn parse_request(stream: TcpStream) -> Result<HttpRequest, HttpParsingErrors> {
-    let mut buf_reader: BufReader<&TcpStream> = BufReader::new(&stream);
+pub fn parse_request(stream: &TcpStream) -> Result<HttpRequest, HttpParsingErrors> {
+    let mut buf_reader: BufReader<&TcpStream> = BufReader::new(stream);
 
     let (method, request_target, version) = parse_request_line(&mut buf_reader)?;
 

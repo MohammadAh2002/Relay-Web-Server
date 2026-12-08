@@ -1,0 +1,22 @@
+use std::{io::Write, net::TcpStream};
+use anyhow::{Context, Result};
+use crate::http::models::http_error::HttpError;
+use crate::http::models::http_response::HttpResponse;
+use crate::http::response_builder::build_respone;
+
+pub fn write_respone(mut stream: &TcpStream, response: HttpResponse) -> Result<()> {
+    let response: Result<Vec<u8>, HttpError> = build_respone(response);
+
+    match response {
+        Ok(result) => {
+            stream
+                .write_all(&result)
+                .context("Failed to write HTTP response to TCP stream")?;
+        }
+        Err(error) => {
+            return Err(anyhow::anyhow!("{}", error));
+        }
+    }
+
+    Ok(())
+}

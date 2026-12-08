@@ -1,6 +1,6 @@
 use crate::helpers::mock_tcp_stream;
 use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
-use relay_web_server::http::http_parser;
+use relay_web_server::http::request_parser;
 
 #[cfg(test)]
 mod tests_parse_request_headers_function {
@@ -16,7 +16,7 @@ mod tests_parse_request_headers_function {
 
         let stream = mock_tcp_stream(request);
 
-        let result = http_parser::parse_request(stream);
+        let result = request_parser::parse_request(&stream);
 
         assert!(result.is_ok());
 
@@ -39,7 +39,7 @@ mod tests_parse_request_headers_function {
 
         let stream = mock_tcp_stream(request);
 
-        let result = http_parser::parse_request(stream);
+        let result = request_parser::parse_request(&stream);
 
         assert!(matches!(
             result.unwrap_err(),
@@ -54,7 +54,7 @@ mod tests_parse_request_headers_function {
 
         let stream = mock_tcp_stream(request);
 
-        let result = http_parser::parse_request(stream);
+        let result = request_parser::parse_request(&stream);
 
         assert!(matches!(
             result.unwrap_err(),
@@ -72,7 +72,7 @@ mod tests_parse_request_headers_function {
 
         let stream = mock_tcp_stream(request);
 
-        let result = http_parser::parse_request(stream);
+        let result = request_parser::parse_request(&stream);
 
         assert!(matches!(
             result.unwrap_err(),
@@ -89,7 +89,7 @@ mod tests_process_single_header_field {
     fn test_valid_header() {
         let header = "Host: localhost";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_ok());
 
@@ -102,7 +102,7 @@ mod tests_process_single_header_field {
     fn test_valid_header_with_empty_value() {
         let header = "X-Custom-Header:";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_ok());
 
@@ -115,7 +115,7 @@ mod tests_process_single_header_field {
     fn test_valid_header_with_allowed_token_characters() {
         let header = "X!#$%&'*+-.^_`|~: value";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_ok());
     }
@@ -124,7 +124,7 @@ mod tests_process_single_header_field {
     fn test_valid_header_with_leading_and_trailing_spaces() {
         let header = "Content-Type:   application/json   ";
 
-        let result = http_parser::process_single_header_field(header).unwrap();
+        let result = request_parser::process_single_header_field(header).unwrap();
 
         assert_eq!(result.value, "application/json");
     }
@@ -133,7 +133,7 @@ mod tests_process_single_header_field {
     fn test_valid_header_with_horizontal_tabs() {
         let header = "Content-Type:\tapplication/json\t";
 
-        let result = http_parser::process_single_header_field(header).unwrap();
+        let result = request_parser::process_single_header_field(header).unwrap();
 
         assert_eq!(result.value, "application/json");
     }
@@ -142,7 +142,7 @@ mod tests_process_single_header_field {
     fn test_valid_header_preserves_internal_whitespace() {
         let header = "X-Custom: hello world";
 
-        let result = http_parser::process_single_header_field(header).unwrap();
+        let result = request_parser::process_single_header_field(header).unwrap();
 
         assert_eq!(result.value, "hello world");
     }
@@ -151,7 +151,7 @@ mod tests_process_single_header_field {
     fn test_invalid_header_missing_colon() {
         let header = "Host localhost";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(matches!(
             result.unwrap_err(),
@@ -163,7 +163,7 @@ mod tests_process_single_header_field {
     fn test_invalid_header_empty_key() {
         let header = ": localhost";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_err());
     }
@@ -172,7 +172,7 @@ mod tests_process_single_header_field {
     fn test_invalid_header_key_with_spaces() {
         let header = "Content Type: application/json";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_err());
     }
@@ -181,7 +181,7 @@ mod tests_process_single_header_field {
     fn test_invalid_header_key_with_special_characters() {
         let header = "Host@: localhost";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_err());
     }
@@ -190,7 +190,7 @@ mod tests_process_single_header_field {
     fn test_invalid_header_value_with_carriage_return() {
         let header = "Host: local\rhost";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_err());
     }
@@ -199,7 +199,7 @@ mod tests_process_single_header_field {
     fn test_invalid_header_value_with_line_feed() {
         let header = "Host: local\nhost";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_err());
     }
@@ -208,7 +208,7 @@ mod tests_process_single_header_field {
     fn test_invalid_header_value_with_null_byte() {
         let header = "Host: local\0host";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_err());
     }
@@ -217,7 +217,7 @@ mod tests_process_single_header_field {
     fn test_invalid_header_value_with_control_character() {
         let header = "Host: local\x01host";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_err());
     }
@@ -226,21 +226,21 @@ mod tests_process_single_header_field {
     fn test_invalid_header_value_with_delete_character() {
         let header = "Host: local\x7Fhost";
 
-        let result = http_parser::process_single_header_field(header);
+        let result = request_parser::process_single_header_field(header);
 
         assert!(result.is_err());
     }
 
     #[test]
     fn test_process_header_with_crlf() {
-        let result = http_parser::process_single_header_field("Host: localhost\r\n");
+        let result = request_parser::process_single_header_field("Host: localhost\r\n");
 
         assert!(result.is_ok());
     }
 
     #[test]
     fn test_process_header_with_embedded_crlf() {
-        let result = http_parser::process_single_header_field("Host: local\r\nhost");
+        let result = request_parser::process_single_header_field("Host: local\r\nhost");
 
         assert!(matches!(result, Err(HttpParsingErrors::InvalidHeader)));
     }

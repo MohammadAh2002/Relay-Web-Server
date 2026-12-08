@@ -1,5 +1,5 @@
 use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
-use relay_web_server::http::http_parser;
+use relay_web_server::http::request_parser;
 
 #[cfg(test)]
 mod tests_query_parameters {
@@ -7,7 +7,7 @@ mod tests_query_parameters {
 
     #[test]
     fn test_parse_single_parameter() {
-        let result = http_parser::parse_query_parameters("name=john").unwrap();
+        let result = request_parser::parse_query_parameters("name=john").unwrap();
 
         assert_eq!(result.len(), 1);
         assert_eq!(result[0].key, "name");
@@ -16,7 +16,7 @@ mod tests_query_parameters {
 
     #[test]
     fn test_parse_multiple_parameters() {
-        let result = http_parser::parse_query_parameters("name=john&page=2").unwrap();
+        let result = request_parser::parse_query_parameters("name=john&page=2").unwrap();
 
         assert_eq!(result.len(), 2);
         assert_eq!(result[0].key, "name");
@@ -27,7 +27,7 @@ mod tests_query_parameters {
 
     #[test]
     fn test_parse_duplicate_parameters() {
-        let result = http_parser::parse_query_parameters("tag=rust&tag=networking").unwrap();
+        let result = request_parser::parse_query_parameters("tag=rust&tag=networking").unwrap();
 
         assert_eq!(result.len(), 2);
         assert_eq!(result[0].key, "tag");
@@ -38,7 +38,7 @@ mod tests_query_parameters {
 
     #[test]
     fn test_parse_parameter_with_multiple_equal_signs() {
-        let result = http_parser::parse_query_parameters("q=hello=world").unwrap();
+        let result = request_parser::parse_query_parameters("q=hello=world").unwrap();
 
         assert_eq!(result[0].key, "q");
         assert_eq!(result[0].value, "hello=world");
@@ -46,7 +46,7 @@ mod tests_query_parameters {
 
     #[test]
     fn test_parse_percent_encoded_value() {
-        let result = http_parser::parse_query_parameters("q=hello%20world").unwrap();
+        let result = request_parser::parse_query_parameters("q=hello%20world").unwrap();
 
         assert_eq!(result[0].value, "hello%20world");
     }
@@ -54,39 +54,39 @@ mod tests_query_parameters {
     #[test]
     fn test_parse_empty_query_errors() {
         assert!(matches!(
-            http_parser::parse_query_parameters(""),
+            request_parser::parse_query_parameters(""),
             Err(HttpParsingErrors::Invalidqueryparameter)
         ));
     }
 
     #[test]
     fn test_parse_parameter_without_equal_sign() {
-        assert!(http_parser::parse_query_parameters("enabled").is_err());
+        assert!(request_parser::parse_query_parameters("enabled").is_err());
     }
 
     #[test]
     fn test_parse_empty_key() {
-        assert!(http_parser::parse_query_parameters("=hello").is_err());
+        assert!(request_parser::parse_query_parameters("=hello").is_err());
     }
 
     #[test]
     fn test_parse_empty_value() {
-        assert!(http_parser::parse_query_parameters("name=").is_err());
+        assert!(request_parser::parse_query_parameters("name=").is_err());
     }
 
     #[test]
     fn test_parse_empty_parameter_between_separators() {
-        assert!(http_parser::parse_query_parameters("name=john&&page=2").is_err());
+        assert!(request_parser::parse_query_parameters("name=john&&page=2").is_err());
     }
 
     #[test]
     fn test_parse_trailing_separator() {
-        assert!(http_parser::parse_query_parameters("name=john&").is_err());
+        assert!(request_parser::parse_query_parameters("name=john&").is_err());
     }
 
     #[test]
     fn test_parse_leading_separator() {
-        assert!(http_parser::parse_query_parameters("&name=john").is_err());
+        assert!(request_parser::parse_query_parameters("&name=john").is_err());
     }
 }
 
@@ -96,92 +96,92 @@ mod tests_uri_query {
 
     #[test]
     fn test_valid_simple_query() {
-        assert!(http_parser::is_valid_uri_query("name=john").is_ok());
+        assert!(request_parser::is_valid_uri_query("name=john").is_ok());
     }
 
     #[test]
     fn test_valid_multiple_parameters() {
-        assert!(http_parser::is_valid_uri_query("name=john&page=2").is_ok());
+        assert!(request_parser::is_valid_uri_query("name=john&page=2").is_ok());
     }
 
     #[test]
     fn test_valid_unreserved_characters() {
-        assert!(http_parser::is_valid_uri_query("a-z_A-Z-09.~").is_ok());
+        assert!(request_parser::is_valid_uri_query("a-z_A-Z-09.~").is_ok());
     }
 
     #[test]
     fn test_valid_sub_delimiters() {
-        assert!(http_parser::is_valid_uri_query("!$&'()*+,;=").is_ok());
+        assert!(request_parser::is_valid_uri_query("!$&'()*+,;=").is_ok());
     }
 
     #[test]
     fn test_valid_colon_and_at_sign() {
-        assert!(http_parser::is_valid_uri_query("user:name@example").is_ok());
+        assert!(request_parser::is_valid_uri_query("user:name@example").is_ok());
     }
 
     #[test]
     fn test_valid_slash() {
-        assert!(http_parser::is_valid_uri_query("path=/users/profile").is_ok());
+        assert!(request_parser::is_valid_uri_query("path=/users/profile").is_ok());
     }
 
     #[test]
     fn test_valid_question_mark() {
-        assert!(http_parser::is_valid_uri_query("q=hello?world").is_ok());
+        assert!(request_parser::is_valid_uri_query("q=hello?world").is_ok());
     }
 
     #[test]
     fn test_valid_percent_encoding() {
-        assert!(http_parser::is_valid_uri_query("q=hello%20world").is_ok());
+        assert!(request_parser::is_valid_uri_query("q=hello%20world").is_ok());
     }
 
     #[test]
     fn test_valid_percent_encoding_lowercase_hex() {
-        assert!(http_parser::is_valid_uri_query("q=%2f").is_ok());
+        assert!(request_parser::is_valid_uri_query("q=%2f").is_ok());
     }
 
     #[test]
     fn test_valid_encoded_slash() {
-        assert!(http_parser::is_valid_uri_query("path=%2Fusers").is_ok());
+        assert!(request_parser::is_valid_uri_query("path=%2Fusers").is_ok());
     }
 
     #[test]
     fn test_invalid_incomplete_percent_encoding() {
-        assert!(http_parser::is_valid_uri_query("q=%").is_err());
+        assert!(request_parser::is_valid_uri_query("q=%").is_err());
     }
 
     #[test]
     fn test_invalid_percent_encoding_one_digit() {
-        assert!(http_parser::is_valid_uri_query("q=%2").is_err());
+        assert!(request_parser::is_valid_uri_query("q=%2").is_err());
     }
 
     #[test]
     fn test_invalid_percent_encoding_non_hex() {
-        assert!(http_parser::is_valid_uri_query("q=%GG").is_err());
+        assert!(request_parser::is_valid_uri_query("q=%GG").is_err());
     }
 
     #[test]
     fn test_invalid_percent_encoding_partial_hex() {
-        assert!(http_parser::is_valid_uri_query("q=%2G").is_err());
+        assert!(request_parser::is_valid_uri_query("q=%2G").is_err());
     }
 
     #[test]
     fn test_invalid_raw_space() {
-        assert!(http_parser::is_valid_uri_query("q=hello world").is_err());
+        assert!(request_parser::is_valid_uri_query("q=hello world").is_err());
     }
 
     #[test]
     fn test_invalid_fragment_character() {
-        assert!(http_parser::is_valid_uri_query("q=hello#world").is_err());
+        assert!(request_parser::is_valid_uri_query("q=hello#world").is_err());
     }
 
     #[test]
     fn test_invalid_backslash() {
-        assert!(http_parser::is_valid_uri_query("q=hello\\world").is_err());
+        assert!(request_parser::is_valid_uri_query("q=hello\\world").is_err());
     }
 
     #[test]
     fn test_invalid_raw_non_ascii() {
-        assert!(http_parser::is_valid_uri_query("q=שלום").is_err());
+        assert!(request_parser::is_valid_uri_query("q=שלום").is_err());
     }
 }
 
@@ -191,31 +191,31 @@ mod tests_valid_parameter {
 
     #[test]
     fn test_valid_parameter() {
-        assert!(http_parser::is_valid_parameter("name", "john").is_ok());
+        assert!(request_parser::is_valid_parameter("name", "john").is_ok());
     }
 
     #[test]
     fn test_valid_parameter_with_numeric_value() {
-        assert!(http_parser::is_valid_parameter("page", "123").is_ok());
+        assert!(request_parser::is_valid_parameter("page", "123").is_ok());
     }
 
     #[test]
     fn test_valid_parameter_with_encoded_value() {
-        assert!(http_parser::is_valid_parameter("q", "hello%20world").is_ok());
+        assert!(request_parser::is_valid_parameter("q", "hello%20world").is_ok());
     }
 
     #[test]
     fn test_invalid_empty_key() {
-        assert!(http_parser::is_valid_parameter("", "john").is_err());
+        assert!(request_parser::is_valid_parameter("", "john").is_err());
     }
 
     #[test]
     fn test_invalid_empty_value() {
-        assert!(http_parser::is_valid_parameter("name", "").is_err());
+        assert!(request_parser::is_valid_parameter("name", "").is_err());
     }
 
     #[test]
     fn test_invalid_empty_key_and_value() {
-        assert!(http_parser::is_valid_parameter("", "").is_err());
+        assert!(request_parser::is_valid_parameter("", "").is_err());
     }
 }

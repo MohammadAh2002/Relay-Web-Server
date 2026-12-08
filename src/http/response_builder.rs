@@ -7,23 +7,6 @@ use anyhow::{Context, Result};
 use std::collections::HashSet;
 use std::{io::Write, net::TcpStream};
 
-pub fn write_respone(mut stream: &TcpStream, response: HttpResponse) -> Result<()> {
-    let response: Result<Vec<u8>, HttpError> = build_respone(response);
-
-    match response {
-        Ok(result) => {
-            stream
-                .write_all(&result)
-                .context("Failed to write HTTP response to TCP stream")?;
-        }
-        Err(error) => {
-            return Err(anyhow::anyhow!("{}", error));
-        }
-    }
-
-    Ok(())
-}
-
 pub fn build_respone(response: HttpResponse) -> Result<Vec<u8>, HttpError> {
     let status_line = build_status_line(&response.status)
         .map_err(|e| e.context("Failed to build status line"))?;
