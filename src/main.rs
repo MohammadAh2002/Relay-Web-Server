@@ -8,13 +8,15 @@ use builders::thread_pool_builder;
 mod handlers;
 use handlers::connection_handler;
 
+mod http;
+
 mod webroot;
 
 mod configs;
 use configs::configuration_manager;
 
 use crate::{
-    builders::thread_pool_builder::ThreadPool, configuration_manager::ConfigurationManager,
+    configuration_manager::ConfigurationManager,
 };
 
 fn main() {
@@ -48,10 +50,14 @@ fn main() {
     println!("Waiting for requests...\n\n");
 
     for stream in listener.unwrap().incoming() {
+        
         let stream = stream.unwrap();
 
+        // Disable Nagle’s algorithm
+        stream.set_nodelay(true).unwrap();
+
         pool.execute(|| {
-            // connection_handler::handle_connection(stream);
+            connection_handler::handle_connection(stream);
         });
     }
 }
