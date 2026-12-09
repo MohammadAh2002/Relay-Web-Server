@@ -3,9 +3,7 @@ use crate::http::models::http_error::HttpError;
 use crate::http::models::http_header::HttpHeader;
 use crate::http::models::http_response::HttpResponse;
 
-use anyhow::{Context, Result};
 use std::collections::HashSet;
-use std::{io::Write, net::TcpStream};
 
 pub fn build_respone(response: HttpResponse) -> Result<Vec<u8>, HttpError> {
     let status_line = build_status_line(&response.status)

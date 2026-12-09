@@ -30,6 +30,25 @@ The codebase is organized into focused modules, each responsible for a specific 
 - **`src/main.rs` / `src/lib.rs` — Entry Points:** `main.rs` wires everything together — loads configuration, builds the listener and thread pool, and starts accepting connections — while `lib.rs` exposes the modules so they can be tested independently.
 - **`tests/` — Test Suite:** tests mirror the module structure, covering each component in isolation — parsing, response building, handlers, builders, configuration, and webroot resolution.
 
+## 🌐 How to Use the Server
+
+Before running the server, make sure you have **Rust** installed on your machine.
+
+From the root of the project, run:
+
+```bash
+cargo run
+```
+
+After the server starts, it will show the **port** and available **request paths** you can use.
+
+The server handles HTTP requests through the following routes:
+
+- **`/` — Main Page:** returns the server's main HTML page.
+- **`/echo` — Echo Request:** returns the same request received by the server.
+- **`/staticfile/<filename.ext>` — Static Files:** returns a file from the static files directory. Static file requests must start with `/staticfile/`, followed by the filename (for example, `/staticfile/main.html`).
+- **Missing Static File:** if the requested file does not exist, the server returns the error page.
+
 ## 📚 Learning Resources
 
 The project was developed with reference to the following documentation, Courses and specifications:
