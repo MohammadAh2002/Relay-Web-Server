@@ -1,6 +1,5 @@
-use crate::helpers::header;
+use crate::helpers::headers;
 use relay_web_server::http::response_builder;
-use std::collections::HashSet;
 
 #[cfg(test)]
 mod tests_build_headers_function {
@@ -8,9 +7,7 @@ mod tests_build_headers_function {
 
     #[test]
     fn test_success_build_headers() {
-        let mut headers = HashSet::new();
-        headers.insert(header("Host", "localhost"));
-        headers.insert(header("Content-Type", "application/json"));
+        let headers = headers(&[("Host", "localhost"), ("Content-Type", "application/json")]);
 
         let result = response_builder::build_headers(&headers);
 
@@ -24,7 +21,7 @@ mod tests_build_headers_function {
 
     #[test]
     fn test_success_build_headers_empty_set() {
-        let headers = HashSet::new();
+        let headers = headers(&[]);
 
         let result = response_builder::build_headers(&headers);
 
@@ -34,8 +31,7 @@ mod tests_build_headers_function {
 
     #[test]
     fn test_fail_build_headers_invalid_header_name() {
-        let mut headers = HashSet::new();
-        headers.insert(header("Bad Header", "value"));
+        let headers = headers(&[("Bad Header", "value")]);
 
         let result = response_builder::build_headers(&headers);
 
@@ -44,8 +40,7 @@ mod tests_build_headers_function {
 
     #[test]
     fn test_fail_build_headers_crlf_injection() {
-        let mut headers = HashSet::new();
-        headers.insert(header("X-Inject", "value\r\nSet-Cookie: hacked"));
+        let headers = headers(&[("X-Inject", "value\r\nSet-Cookie: hacked")]);
 
         let result = response_builder::build_headers(&headers);
 
@@ -54,8 +49,7 @@ mod tests_build_headers_function {
 
     #[test]
     fn test_fail_build_headers_key_containing_colon() {
-        let mut headers = HashSet::new();
-        headers.insert(header("Bad:Key", "value"));
+        let headers = headers(&[("Bad:Key", "value")]);
 
         let result = response_builder::build_headers(&headers);
 

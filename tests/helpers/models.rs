@@ -12,6 +12,10 @@ pub fn header(key: &str, value: &str) -> HttpHeader {
     }
 }
 
+pub fn headers(list: &[(&str, &str)]) -> HashSet<HttpHeader> {
+    list.iter().map(|(key, value)| header(key, value)).collect()
+}
+
 pub fn response(
     status: HttpStatus,
     headers: HashSet<HttpHeader>,

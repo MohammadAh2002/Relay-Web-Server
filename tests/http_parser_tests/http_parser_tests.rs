@@ -1,7 +1,6 @@
-use crate::helpers::mock_tcp_stream;
+use crate::helpers::parse_request;
 use relay_web_server::http::enums::methods::HttpMethod;
 use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
-use relay_web_server::http::request_parser;
 
 #[cfg(test)]
 mod tests_main_parse_function {
@@ -15,9 +14,7 @@ mod tests_main_parse_function {
             Content-Length: 0\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_ok());
 
@@ -35,9 +32,7 @@ mod tests_main_parse_function {
     fn test_fail_request() {
         let request = "";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(matches!(
             result.unwrap_err(),
@@ -54,9 +49,7 @@ mod tests_main_parse_function {
             Transfer-Encoding: chunked\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(matches!(
             result.unwrap_err(),
@@ -71,9 +64,7 @@ mod tests_main_parse_function {
             Content-Length: 0\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream).unwrap();
+        let result = parse_request(request).unwrap();
 
         assert_eq!(result.path.segments, vec!["users"]);
         assert!(!result.path.trailing_slash);
@@ -91,9 +82,7 @@ mod tests_main_parse_function {
             Accept: application/json\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_ok());
         assert!(result.unwrap().body.is_none());
@@ -106,9 +95,7 @@ mod tests_main_parse_function {
             content-length: 0\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_ok());
         assert!(result.unwrap().body.is_some());
@@ -119,9 +106,7 @@ mod tests_main_parse_function {
             \r\n\
             0\r\n\r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_ok());
         assert!(result.unwrap().body.is_some());
@@ -135,9 +120,7 @@ mod tests_main_parse_function {
             Content-Length: 0\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_err());
     }
@@ -148,9 +131,7 @@ mod tests_main_parse_function {
             Content-Length: 0\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream).unwrap();
+        let result = parse_request(request).unwrap();
 
         assert_eq!(result.path.raw, "/users");
     }

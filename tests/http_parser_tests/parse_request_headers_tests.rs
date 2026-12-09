@@ -1,4 +1,4 @@
-use crate::helpers::mock_tcp_stream;
+use crate::helpers::parse_request;
 use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
 use relay_web_server::http::request_parser;
 
@@ -14,9 +14,7 @@ mod tests_parse_request_headers_function {
             Content-Length: 0\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_ok());
 
@@ -37,9 +35,7 @@ mod tests_parse_request_headers_function {
             Content-Length: 0\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(matches!(
             result.unwrap_err(),
@@ -52,9 +48,7 @@ mod tests_parse_request_headers_function {
         let request = "GET /users HTTP/1.1\r\n\
             Host: localhost\r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(matches!(
             result.unwrap_err(),
@@ -70,9 +64,7 @@ mod tests_parse_request_headers_function {
             Content-Length: 0\r\n\
             \r\n";
 
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(matches!(
             result.unwrap_err(),

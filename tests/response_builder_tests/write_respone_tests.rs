@@ -1,7 +1,6 @@
-use crate::helpers::{header, mock_tcp_stream_read, response};
+use crate::helpers::{headers, response, with_mock_stream};
 use relay_web_server::http::enums::status_code::HttpStatus;
-use relay_web_server::http::response_builder;
-use std::collections::HashSet;
+use relay_web_server::http::respone_writer;
 
 #[cfg(test)]
 mod tests_write_respone_function {
@@ -9,20 +8,14 @@ mod tests_write_respone_function {
 
     #[test]
     fn test_success_write_respone() {
-        let mut headers = HashSet::new();
-        headers.insert(header("Content-Type", "application/json"));
+        let headers = headers(&[("Content-Type", "application/json")]);
 
         let response = response(HttpStatus::Ok, headers, Some(b"{\"ok\":true}".to_vec()));
 
-        let (stream, rx) = mock_tcp_stream_read();
-
-        let result = response_builder::write_respone(&stream, response);
-
-        drop(stream);
+        let (result, written) =
+            with_mock_stream(|stream| respone_writer::write_respone(stream, response));
 
         assert!(result.is_ok());
-
-        let written = String::from_utf8(rx.recv().unwrap()).unwrap();
         assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
         assert!(written.contains("Content-Type: application/json\r\n"));
         assert!(written.ends_with("\r\n\r\n{\"ok\":true}"));
@@ -30,11 +23,10 @@ mod tests_write_respone_function {
 
     #[test]
     fn test_fail_write_respone_with_default_status() {
-        let response = response(HttpStatus::Default, HashSet::new(), None);
+        let response = response(HttpStatus::Default, headers(&[]), None);
 
-        let (stream, _rx) = mock_tcp_stream_read();
-
-        let result = response_builder::write_respone(&stream, response);
+        let (result, _written) =
+            with_mock_stream(|stream| respone_writer::write_respone(stream, response));
 
         assert!(result.is_err());
     }

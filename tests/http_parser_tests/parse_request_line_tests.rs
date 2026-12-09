@@ -1,4 +1,4 @@
-use crate::helpers::mock_tcp_stream;
+use crate::helpers::{mock_tcp_stream, parse_request};
 use relay_web_server::http::enums::methods::HttpMethod;
 use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
 use relay_web_server::http::request_parser;
@@ -16,9 +16,7 @@ mod tests_parse_request_line_function {
             \r\n";
 
         // 2. Create a TCP stream containing the request
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_err());
     }
@@ -32,9 +30,7 @@ mod tests_parse_request_line_function {
             \r\n";
 
         // 2. Create a TCP stream containing the request
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_ok());
 
@@ -51,9 +47,7 @@ mod tests_parse_request_line_function {
             \r\n";
 
         // 2. Create a TCP stream containing the request
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_ok());
 
@@ -70,9 +64,7 @@ mod tests_parse_request_line_function {
             \r\n";
 
         // 2. Create a TCP stream containing the request
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(matches!(
             result.unwrap_err(),
@@ -88,9 +80,7 @@ mod tests_parse_request_line_function {
             \r\n";
 
         // 2. Create a TCP stream containing the request
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_err());
     }
@@ -103,9 +93,7 @@ mod tests_parse_request_line_function {
             \r\n";
 
         // 2. Create a TCP stream containing the request
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_err());
     }
@@ -118,9 +106,7 @@ mod tests_parse_request_line_function {
             \r\n";
 
         // 2. Create a TCP stream containing the request
-        let stream = mock_tcp_stream(request);
-
-        let result = request_parser::parse_request(&stream);
+        let result = parse_request(request);
 
         assert!(result.is_err());
     }

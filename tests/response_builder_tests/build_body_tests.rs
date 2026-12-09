@@ -1,7 +1,6 @@
-use crate::helpers::response;
+use crate::helpers::{headers, response};
 use relay_web_server::http::enums::status_code::HttpStatus;
 use relay_web_server::http::response_builder;
-use std::collections::HashSet;
 
 #[cfg(test)]
 mod tests_build_body_function {
@@ -17,7 +16,7 @@ mod tests_build_body_function {
             HttpStatus::NotFound,
             HttpStatus::InternalServerError,
         ] {
-            let response = response(status, HashSet::new(), Some(b"body".to_vec()));
+            let response = response(status, headers(&[]), Some(b"body".to_vec()));
             let result = response_builder::build_body(&response);
             assert!(result.is_some());
         }
@@ -26,7 +25,7 @@ mod tests_build_body_function {
     #[test]
     fn test_success_build_body_returns_none_for_disallowed_status() {
         // Tests the else branch: Default status isn't in the allow-list
-        let response = response(HttpStatus::Default, HashSet::new(), Some(b"body".to_vec()));
+        let response = response(HttpStatus::Default, headers(&[]), Some(b"body".to_vec()));
         let result = response_builder::build_body(&response);
         assert!(result.is_none());
     }
@@ -34,7 +33,7 @@ mod tests_build_body_function {
     #[test]
     fn test_success_build_body_with_none_body() {
         // body: None -> as_deref()? returns None from the whole function
-        let response = response(HttpStatus::Ok, HashSet::new(), None);
+        let response = response(HttpStatus::Ok, headers(&[]), None);
         let result = response_builder::build_body(&response);
         assert!(result.is_none());
     }
