@@ -7,10 +7,7 @@ use std::collections::HashSet;
 use std::net::TcpStream;
 
 pub fn handel_echo_request(parsed_request: HttpRequest, stream: &TcpStream) {
-
-    let HttpRequest {
-        headers, body, ..
-    } = parsed_request;
+    let HttpRequest { headers, body, .. } = parsed_request;
 
     let mut headers: HashSet<HttpHeader> = headers;
 

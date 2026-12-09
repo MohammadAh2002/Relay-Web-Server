@@ -35,11 +35,7 @@ mod tests_echo_handler_function {
 
     #[test]
     fn test_echo_request_with_body() {
-        
-        let headers = headers(&[
-            ("Content-Type", "application/json"),
-            ("X-Custom", "yes"),
-        ]);
+        let headers = headers(&[("Content-Type", "application/json"), ("X-Custom", "yes")]);
 
         let request = request(headers, Some(request_body(b"{\"ok\":true}")));
 
@@ -55,10 +51,7 @@ mod tests_echo_handler_function {
 
     #[test]
     fn test_echo_request_strips_body_size_headers() {
-        let headers = headers(&[
-            ("content-length", "999"),
-            ("TRANSFER-ENCODING", "chunked"),
-        ]);
+        let headers = headers(&[("content-length", "999"), ("TRANSFER-ENCODING", "chunked")]);
 
         let request = request(headers, Some(request_body(b"hello")));
 

@@ -38,8 +38,10 @@ mod tests_parse_body_function {
 
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Content-Length", &"abs".to_string()));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Content-Length", &"abs".to_string()),
+        );
 
         assert!(result.is_err());
 
@@ -47,8 +49,10 @@ mod tests_parse_body_function {
 
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Content-Length", &"-1".to_string()));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Content-Length", &"-1".to_string()),
+        );
 
         assert!(result.is_err());
 
@@ -56,8 +60,10 @@ mod tests_parse_body_function {
 
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Content-Length", &"".to_string()));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Content-Length", &"".to_string()),
+        );
 
         assert!(matches!(
             result.unwrap_err(),
@@ -88,8 +94,10 @@ mod tests_parse_body_function {
 
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Content-Length", &9.to_string()));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Content-Length", &9.to_string()),
+        );
 
         assert!(result.is_ok());
 
@@ -108,8 +116,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_ok());
 
@@ -132,8 +142,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_err());
     }
@@ -147,8 +159,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(matches!(
             result.unwrap_err(),
@@ -179,10 +193,8 @@ mod tests_parse_body_function {
 
         let mut buf_reader2 = BufReader::new(&stream2);
 
-        let result2 = request_parser::parse_request_body(
-            &mut buf_reader2,
-            &header("wrong_header", "500"),
-        );
+        let result2 =
+            request_parser::parse_request_body(&mut buf_reader2, &header("wrong_header", "500"));
 
         assert!(result2.unwrap().is_none());
     }
@@ -197,8 +209,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_ok());
 
@@ -223,8 +237,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_ok());
 
@@ -246,7 +262,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result = request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "wrong"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "wrong"),
+        );
 
         assert!(result.is_err());
     }
@@ -261,8 +280,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_err());
     }
@@ -276,8 +297,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_ok());
 
@@ -293,8 +316,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_err());
     }
@@ -309,8 +334,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_err());
     }
@@ -360,8 +387,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_err());
     }
@@ -373,8 +402,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_err());
     }
@@ -386,8 +417,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "chunked"),
+        );
 
         assert!(result.is_err());
     }
@@ -431,8 +464,10 @@ mod tests_parse_body_function {
         let stream = mock_tcp_stream(request_body);
         let mut buf_reader = BufReader::new(&stream);
 
-        let result =
-            request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "Chunked"));
+        let result = request_parser::parse_request_body(
+            &mut buf_reader,
+            &header("Transfer-Encoding", "Chunked"),
+        );
 
         assert!(result.is_ok());
         assert_eq!(result.unwrap().unwrap().body.as_ref().unwrap(), b"Wiki");
@@ -445,8 +480,10 @@ mod tests_parse_body_function {
             let stream = mock_tcp_stream(&request_body);
             let mut buf_reader = BufReader::new(&stream);
 
-            let result =
-                request_parser::parse_request_body(&mut buf_reader, &header("Transfer-Encoding", "chunked"));
+            let result = request_parser::parse_request_body(
+                &mut buf_reader,
+                &header("Transfer-Encoding", "chunked"),
+            );
 
             assert!(result.is_err(), "expected error for trailer {trailer}");
         }

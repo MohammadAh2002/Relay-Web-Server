@@ -15,9 +15,7 @@ mod webroot;
 mod configs;
 use configs::configuration_manager;
 
-use crate::{
-    configuration_manager::ConfigurationManager,
-};
+use crate::configuration_manager::ConfigurationManager;
 
 fn main() {
     println!("Starting Server...");
@@ -50,7 +48,6 @@ fn main() {
     println!("Waiting for requests...\n\n");
 
     for stream in listener.unwrap().incoming() {
-        
         let stream = stream.unwrap();
 
         // Disable Nagle’s algorithm

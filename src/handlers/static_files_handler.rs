@@ -11,7 +11,6 @@ const INDEX_URI: &str = "static_files/main.html";
 const NOT_FOUND_URI: &str = "static_files/404.html";
 
 pub fn handel_static_file_request(path: &str, stream: &TcpStream) {
-
     let file_uri = match path.strip_prefix("/staticfile") {
         Some("") | Some("/") => INDEX_URI.to_string(),
         Some(rest) => format!("static_files/{}", rest.trim_start_matches('/')),

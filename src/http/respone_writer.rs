@@ -1,8 +1,8 @@
-use std::{io::Write, net::TcpStream};
-use anyhow::{Context, Result};
 use crate::http::models::http_error::HttpError;
 use crate::http::models::http_response::HttpResponse;
 use crate::http::response_builder::build_respone;
+use anyhow::{Context, Result};
+use std::{io::Write, net::TcpStream};
 
 pub fn write_respone(mut stream: &TcpStream, response: HttpResponse) -> Result<()> {
     let response: Result<Vec<u8>, HttpError> = build_respone(response);

@@ -1,72 +1,44 @@
 # Relay – Rust Web Server
 
-**Built from the wire up.**
+I have always been interested in understanding how things work internally, rather than simply using existing tools and technologies. I wanted to take that curiosity further by building something from scratch, so I decided to build a web server to explore how web servers actually work and strengthen my knowledge of networking and HTTP.
 
-Relay is a web server built from the ground up using Rust, focusing on understanding and implementing the fundamentals of network programming and HTTP communication.
+My goal was not just to build a working web server, but to understand the engineering decisions and mechanisms behind it, while creating something that resembles a real-world software project.
 
-**A project built through hands-on implementation and independent learning.**
+Instead of relying on existing web frameworks, I implemented the core functionality myself, starting with TCP connections, HTTP request parsing, and response construction, and gradually expanding the server's capabilities.
 
-I developed Relay myself, writing the implementation from scratch to understand how web servers and the underlying technologies actually work. I did not use AI to generate or write the implementation. I used AI only as a supporting tool to explore potential edge cases, identify testing scenarios, and better understand requirements when studying HTTP RFC specifications.
+I developed the implementation independently, without using AI to generate or write the code. I used AI only as a supporting tool to explore potential edge cases, identify testing scenarios, and better understand requirements while studying HTTP RFC specifications.
 
-My goal was not simply to build a working web server, but to understand the engineering decisions and mechanisms behind it.
+## 📖 RFCs and Implementation Approach
 
-Rather than relying on existing web frameworks, this project explores how a web server works internally, from accepting TCP connections and parsing HTTP requests to constructing HTTP responses.
+I used the official HTTP RFC specifications as a primary reference throughout the development process. They helped me understand how HTTP works, identify the features and requirements to implement, and learn the rules governing different parts of the protocol.
 
-The project emphasizes low-level networking, protocol correctness, concurrency, error handling, and modular software architecture.
+I made an effort to follow the specifications as closely as possible, understanding the reasoning behind different behaviors and how they should be handled in practice.
 
-## 🎯 Objectives
+However, not every implementation decision was necessarily dictated by an RFC. In some cases, I made my own design decisions, simplified certain behaviors, or chose a particular approach based on the project's scope and what I wanted to learn.
 
-This project was developed to explore how web servers work internally and gain practical experience with Rust and network programming.
+The goal was to understand the specifications, apply them in practice, and make informed engineering decisions rather than blindly follow documentation.
 
-It aims to:
+## ⚙️ Features and Implementation
 
-- 🌐 Understand TCP networking and socket communication using Rust.
-- 🔄 Implement HTTP/1.1 request parsing and response construction.
-- 🧱 Build a modular web server without relying on a full web framework.
-- ⚙️ Implement concurrent request handling using a custom thread pool.
-- 📂 Serve static files from a configurable web root.
-- 🛡️ Handle malformed requests, invalid input, and filesystem path traversal.
-- 🧠 Explore HTTP protocol specifications and implement standards-compliant behavior.
-- 🧪 Write tests for networking, HTTP parsing, and server components.
+The codebase is organized into focused modules, each responsible for a specific part of the server. Together they form the full request lifecycle: a TCP connection is accepted, an HTTP request is parsed, a handler produces a response, and the response is written back to the client.
 
-## 🏗️ Architecture Overview
-
-Relay is organized into two main layers: the **Networking Layer**, which handles connections, concurrency, and server configuration, and the **HTTP Layer**, which handles request parsing and response construction.
-
-### 1. 🌐 Networking Layer (Main Layer)
-
-The core layer of the server — responsible for establishing and managing TCP connections and configuring the server through a centralized configuration manager.
-
-Features include:
-
-- **TcpListenerBuilder:** Configures and creates the TCP listener.
-- **Thread Pool:** Distributes connection-handling tasks across worker threads.
-- **Configuration Manager:** Centralized configuration loaded from JSON configuration files.
-
-### 2. 📡 HTTP Layer
-
-Responsible for processing HTTP communication.
-
-Components include:
-
-- **HTTP Request Parser:** Parses incoming HTTP requests.
-- **HTTP Response Builder:** Constructs HTTP responses, including status lines, headers, and response bodies.
-
-## 🧱 Design Principles
-
-The project emphasizes:
-
-- **Separation of Concerns:** Networking, parsing, configuration, and response construction are separated.
-- **Error Propagation:** Errors are handled explicitly across component boundaries.
-- **Concurrency:** Multiple connections are handled through a custom thread pool.
-- **Protocol Correctness:** HTTP behavior is developed with reference to the relevant RFC specifications.
-- **Testability:** Components are designed to be tested independently.
+- **`src/builders/` — Server Construction:** builds the infrastructure the server runs on — `TcpListenerBuilder` creates and configures the TCP listener, and `ThreadPoolBuilder` creates the custom thread pool used to handle connections concurrently.
+- **`src/configs/` — Configuration Management:** `ConfigurationManager` loads and manages server settings from configuration files, providing a single source of truth consumed by the builders and handlers.
+- **`src/handlers/` — Connection & Request Handling:** `ConnectionHandler` orchestrates a single client connection — reading the request, routing it, and writing the response back over the TCP stream — while `EchoHandler` and `StaticFilesHandler` produce responses.
+- **`src/http/` — HTTP Protocol Layer:** `RequestParser` parses raw bytes into structured HTTP requests (request line, headers, query parameters, body), `ResponseBuilder` constructs responses, and `ResponseWriter` writes them back to the client. Models and enums define the core types (`HttpRequest`, `HttpResponse`, `HttpHeader`, `StatusCode`, `Method`) and error types for malformed input. This is where RFC 9110 and RFC 9112 are applied directly.
+- **`src/webroot/` — Static File Serving:** `WebrootHandler` safely resolves request paths to files on disk, with validation to prevent path traversal outside the web root.
+- **`src/main.rs` / `src/lib.rs` — Entry Points:** `main.rs` wires everything together — loads configuration, builds the listener and thread pool, and starts accepting connections — while `lib.rs` exposes the modules so they can be tested independently.
+- **`tests/` — Test Suite:** tests mirror the module structure, covering each component in isolation — parsing, response building, handlers, builders, configuration, and webroot resolution.
 
 ## 📚 Learning Resources
 
-The implementation is guided by documentation and protocol specifications, including:
+The project was developed with reference to the following documentation, Courses and specifications:
 
 - [The Rust Programming Language](https://doc.rust-lang.org/book/)
 - [Rust Standard Library](https://doc.rust-lang.org/std/)
 - [RFC 9110 – HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110)
 - [RFC 9112 – HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112)
+- [Build Your Own Web Server In Node.JS | Build Your Own Web Server From Scratch In Node.JS](https://build-your-own.org/webserver/)
+- [YouTube Playlist](https://youtube.com/playlist?list=PLAuGQNR28pW56GigraPdiI0oKwcs8gglW&si=qV4wKOqIil1r78KU)
+
+It was a great experience writing code by hand, no AI — understanding how things are built, how they work, and more.
