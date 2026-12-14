@@ -1,8 +1,10 @@
 use std::collections::HashSet;
 use std::net::TcpStream;
 
+use crate::http::enums::methods::HttpMethod;
 use crate::http::enums::status_code::HttpStatus;
 use crate::http::models::http_header::HttpHeader;
+use crate::http::models::http_request::HttpRequest;
 use crate::http::models::http_response::HttpResponse;
 use crate::http::respone_writer::write_respone;
 use crate::webroot::webroothandler::serve_file;
@@ -10,7 +12,7 @@ use crate::webroot::webroothandler::serve_file;
 const INDEX_URI: &str = "static_files/main.html";
 const NOT_FOUND_URI: &str = "static_files/404.html";
 
-pub fn handel_static_file_request(path: &str, stream: &TcpStream) {
+pub fn handel_static_file_request(path: &str, stream: &TcpStream, request: &HttpRequest) {
     let file_uri = match path.strip_prefix("/staticfile") {
         Some("") | Some("/") => INDEX_URI.to_string(),
         Some(rest) => format!("static_files/{}", rest.trim_start_matches('/')),
@@ -25,6 +27,9 @@ pub fn handel_static_file_request(path: &str, stream: &TcpStream) {
         }
     };
 
+    let mut response = HttpResponse::new();
+    response.status = status;
+
     let mut headers: HashSet<HttpHeader> = HashSet::new();
 
     headers.insert(HttpHeader {
@@ -35,11 +40,32 @@ pub fn handel_static_file_request(path: &str, stream: &TcpStream) {
         key: "Content-Length".to_string(),
         value: body.len().to_string(),
     });
+    headers.insert(HttpHeader {
+        key: "source".to_string(),
+        value: "relay_web_server".to_string(),
+    });
+    headers.insert(HttpHeader {
+        key: "Accept-Ranges".to_string(),
+        value: "bytes".to_string(),
+    });
 
-    let mut response = HttpResponse::new();
-    response.status = status;
     response.headers = headers;
-    response.body = Some(body);
+
+    match request.method {
+        HttpMethod::GET => {
+            response.body = Some(body);
+        }
+        HttpMethod::HEAD => {
+            response.body = None;
+        }
+        _ => {
+            response.status = HttpStatus::BadRequest;
+            response.body = None;
+            response
+                .headers
+                .retain(|h| !h.key.eq_ignore_ascii_case("content-length"));
+        }
+    }
 
     if let Err(error) = write_respone(stream, response) {
         eprintln!("Failed to write static file response: {error}");

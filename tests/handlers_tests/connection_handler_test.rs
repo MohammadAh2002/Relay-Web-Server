@@ -20,14 +20,29 @@ mod tests_connection_handler_function {
     use super::*;
 
     #[test]
-    fn test_root_path_routes_to_echo_handler() {
-        let request = "POST / HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\n\r\nhello";
+    fn test_echo_path_routes_to_echo_handler() {
+        let request = "GET /echo HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\n\r\nhello";
 
         let written = connection_response(request);
 
         assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
         assert!(written.contains("source: relay_web_server\r\n"));
         assert!(written.ends_with("\r\n\r\nhello"));
+    }
+
+    #[test]
+    fn test_head_root_path_routes_to_root_head_handler() {
+        let request = "HEAD / HTTP/1.1\r\nHost: localhost\r\n\r\n";
+
+        let written = connection_response(request);
+
+        assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
+        assert!(written.contains("source: relay_web_server\r\n"));
+        assert!(written.contains("Creator: mohammad\r\n"));
+        assert!(written.contains("Accept-Ranges: bytes\r\n"));
+        assert!(!written.contains("Content-Length"));
+        assert!(!written.contains("Content-Type"));
+        assert!(written.ends_with("\r\n\r\n"));
     }
 
     #[test]
@@ -38,7 +53,21 @@ mod tests_connection_handler_function {
 
         assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
         assert!(written.contains("Content-Type: text/html; charset=utf-8\r\n"));
-        assert!(written.contains("<title>Relay | Built from the Wire Up</title>"));
+        assert!(written.contains("<title>Relay | Rust Web Server</title>"));
+    }
+
+    #[test]
+    fn test_head_staticfile_path_returns_headers_without_body() {
+        let request = "HEAD /staticfile/main.html HTTP/1.1\r\nHost: localhost\r\n\r\n";
+
+        let written = connection_response(request);
+
+        assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
+        assert!(written.contains("Content-Type: text/html; charset=utf-8\r\n"));
+        assert!(written.contains("Content-Length: "));
+        assert!(written.contains("Accept-Ranges: bytes\r\n"));
+        assert!(!written.contains("<title>Relay | Rust Web Server</title>"));
+        assert!(written.ends_with("\r\n\r\n"));
     }
 
     #[test]
@@ -48,6 +77,6 @@ mod tests_connection_handler_function {
         let written = connection_response(request);
 
         assert!(written.starts_with("HTTP/1.1 404 Not Found\r\n"));
-        assert!(written.contains("<title>404 | Relay Web Server</title>"));
+        assert!(written.contains("<title>404 | Relay</title>"));
     }
 }

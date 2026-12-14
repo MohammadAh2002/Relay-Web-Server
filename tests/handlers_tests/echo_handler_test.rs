@@ -1,21 +1,13 @@
-use crate::helpers::{capture_response, headers};
+use crate::helpers::{capture_response, headers, request as build_request};
 use relay_web_server::handlers::echo_handler::handel_echo_request;
 use relay_web_server::http::enums::methods::HttpMethod;
 use relay_web_server::http::models::http_header::HttpHeader;
 use relay_web_server::http::models::http_request::HttpRequest;
-use relay_web_server::http::models::parsed_path::ParsedPath;
 use relay_web_server::http::models::parsed_request_body::ParsedRequestBody;
 use std::collections::HashSet;
 
 fn request(headers: HashSet<HttpHeader>, body: Option<ParsedRequestBody>) -> HttpRequest {
-    HttpRequest::new(
-        HttpMethod::POST,
-        ParsedPath::new("/".to_string(), vec!["".to_string()], false),
-        Vec::new(),
-        "1.1".to_string(),
-        headers,
-        body,
-    )
+    build_request(HttpMethod::POST, "/", headers, body)
 }
 
 fn request_body(bytes: &[u8]) -> ParsedRequestBody {

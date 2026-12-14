@@ -1,8 +1,31 @@
-use crate::helpers::capture_response;
+use crate::helpers::{capture_response, request};
 use relay_web_server::handlers::static_files_handler::handel_static_file_request;
+use relay_web_server::http::enums::methods::HttpMethod;
+use std::collections::HashSet;
 
 fn static_file_response(path: &str) -> String {
-    capture_response(|stream| handel_static_file_request(path, stream))
+    capture_response(|stream| {
+        handel_static_file_request(
+            path,
+            stream,
+            &request(
+                HttpMethod::GET,
+                "/staticfile/main.html",
+                HashSet::new(),
+                None,
+            ),
+        )
+    })
+}
+
+fn static_file_response_with_method(path: &str, method: HttpMethod) -> String {
+    capture_response(|stream| {
+        handel_static_file_request(
+            path,
+            stream,
+            &request(method, "/staticfile/main.html", HashSet::new(), None),
+        )
+    })
 }
 
 #[cfg(test)]
@@ -16,7 +39,7 @@ mod tests_static_files_handler_function {
         assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
         assert!(written.contains("Content-Type: text/html; charset=utf-8\r\n"));
         assert!(written.contains("Content-Length: "));
-        assert!(written.contains("<title>Relay | Built from the Wire Up</title>"));
+        assert!(written.contains("<title>Relay | Rust Web Server</title>"));
     }
 
     #[test]
@@ -25,7 +48,7 @@ mod tests_static_files_handler_function {
 
         assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
         assert!(written.contains("Content-Type: text/html; charset=utf-8\r\n"));
-        assert!(written.contains("<title>Relay | Built from the Wire Up</title>"));
+        assert!(written.contains("<title>Relay | Rust Web Server</title>"));
     }
 
     #[test]
@@ -34,7 +57,7 @@ mod tests_static_files_handler_function {
 
         assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
         assert!(written.contains("Content-Type: text/html; charset=utf-8\r\n"));
-        assert!(written.contains("<title>Relay | Built from the Wire Up</title>"));
+        assert!(written.contains("<title>Relay | Rust Web Server</title>"));
     }
 
     #[test]
@@ -43,7 +66,7 @@ mod tests_static_files_handler_function {
 
         assert!(written.starts_with("HTTP/1.1 404 Not Found\r\n"));
         assert!(written.contains("Content-Type: text/html; charset=utf-8\r\n"));
-        assert!(written.contains("<title>404 | Relay Web Server</title>"));
+        assert!(written.contains("<title>404 | Relay</title>"));
     }
 
     #[test]
@@ -52,11 +75,22 @@ mod tests_static_files_handler_function {
 
         assert!(written.starts_with("HTTP/1.1 404 Not Found\r\n"));
         assert!(written.contains("Content-Type: text/html; charset=utf-8\r\n"));
-        assert!(written.contains("<title>404 | Relay Web Server</title>"));
+        assert!(written.contains("<title>404 | Relay</title>"));
 
         let written = static_file_response("");
 
         assert!(written.starts_with("HTTP/1.1 404 Not Found\r\n"));
+    }
+
+    #[test]
+    fn test_static_file_head_request_returns_headers_without_body() {
+        let written = static_file_response_with_method("/staticfile/main.html", HttpMethod::HEAD);
+
+        assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
+        assert!(written.contains("Content-Type: text/html; charset=utf-8\r\n"));
+        assert!(written.contains("Content-Length: "));
+        assert!(!written.contains("<title>Relay | Rust Web Server</title>"));
+        assert!(written.ends_with("\r\n\r\n"));
     }
 
     #[test]
@@ -73,7 +107,7 @@ mod tests_static_files_handler_function {
                 "expected 404 for {path}"
             );
             assert!(
-                written.contains("<title>404 | Relay Web Server</title>"),
+                written.contains("<title>404 | Relay</title>"),
                 "expected 404 page for {path}"
             );
         }
