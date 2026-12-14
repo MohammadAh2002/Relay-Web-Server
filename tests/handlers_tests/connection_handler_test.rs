@@ -31,6 +31,21 @@ mod tests_connection_handler_function {
     }
 
     #[test]
+    fn test_head_root_path_routes_to_root_head_handler() {
+        let request = "HEAD / HTTP/1.1\r\nHost: localhost\r\n\r\n";
+
+        let written = connection_response(request);
+
+        assert!(written.starts_with("HTTP/1.1 200 OK\r\n"));
+        assert!(written.contains("source: relay_web_server\r\n"));
+        assert!(written.contains("Creator: mohammad\r\n"));
+        assert!(written.contains("Accept-Ranges: bytes\r\n"));
+        assert!(!written.contains("Content-Length"));
+        assert!(!written.contains("Content-Type"));
+        assert!(written.ends_with("\r\n\r\n"));
+    }
+
+    #[test]
     fn test_staticfile_path_routes_to_static_files_handler() {
         let request = "GET /staticfile/main.html HTTP/1.1\r\nHost: localhost\r\n\r\n";
 

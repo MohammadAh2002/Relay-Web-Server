@@ -35,6 +35,10 @@ pub fn handel_static_file_request(path: &str, stream: &TcpStream) {
         key: "Content-Length".to_string(),
         value: body.len().to_string(),
     });
+    headers.insert(HttpHeader {
+        key: "source".to_string(),
+        value: "relay_web_server".to_string(),
+    });
 
     let mut response = HttpResponse::new();
     response.status = status;
