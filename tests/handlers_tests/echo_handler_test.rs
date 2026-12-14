@@ -1,9 +1,7 @@
 use crate::helpers::{capture_response, headers, request as build_request};
 use relay_web_server::handlers::echo_handler::handel_echo_request;
-use relay_web_server::http::enums::methods::HttpMethod;
-use relay_web_server::http::models::http_header::HttpHeader;
-use relay_web_server::http::models::http_request::HttpRequest;
-use relay_web_server::http::models::parsed_request_body::ParsedRequestBody;
+use relay_web_server::http::enums::HttpMethod;
+use relay_web_server::http::models::{HttpHeader, HttpRequest, ParsedRequestBody};
 use std::collections::HashSet;
 
 fn request(headers: HashSet<HttpHeader>, body: Option<ParsedRequestBody>) -> HttpRequest {

@@ -3,8 +3,8 @@ use std::net::TcpStream;
 use crate::handlers::echo_handler::handel_echo_request;
 use crate::handlers::root_head_handler::root_head_handler;
 use crate::handlers::static_files_handler::handel_static_file_request;
-use crate::http::enums::methods::HttpMethod;
-use crate::http::models::http_request::HttpRequest;
+use crate::http::enums::HttpMethod;
+use crate::http::models::HttpRequest;
 use crate::http::request_parser::parse_request;
 
 pub fn handle_connection(stream: TcpStream) {

@@ -1,7 +1,7 @@
 #![allow(dead_code)]
 
-use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
-use relay_web_server::http::models::http_request::HttpRequest;
+use relay_web_server::http::enums::HttpParseError;
+use relay_web_server::http::models::HttpRequest;
 use relay_web_server::http::request_parser;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -51,7 +51,7 @@ pub fn mock_tcp_stream_read() -> (TcpStream, mpsc::Receiver<Vec<u8>>) {
     (TcpStream::connect(address).unwrap(), rx)
 }
 
-pub fn parse_request(raw_request: &str) -> Result<HttpRequest, HttpParsingErrors> {
+pub fn parse_request(raw_request: &str) -> Result<HttpRequest, HttpParseError> {
     let stream = mock_tcp_stream(raw_request);
     request_parser::parse_request(&stream)
 }

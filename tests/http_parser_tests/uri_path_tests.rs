@@ -1,4 +1,4 @@
-use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
+use relay_web_server::http::enums::HttpParseError;
 use relay_web_server::http::request_parser;
 
 #[cfg(test)]
@@ -79,7 +79,7 @@ mod tests_uri_path {
     fn test_invalid_empty_path() {
         assert!(matches!(
             request_parser::is_valid_uri_path(""),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -87,7 +87,7 @@ mod tests_uri_path {
     fn test_invalid_path_without_leading_slash() {
         assert!(matches!(
             request_parser::is_valid_uri_path("users"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -95,7 +95,7 @@ mod tests_uri_path {
     fn test_invalid_nested_path_without_leading_slash() {
         assert!(matches!(
             request_parser::is_valid_uri_path("users/profile"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -103,7 +103,7 @@ mod tests_uri_path {
     fn test_invalid_path_with_space() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/hello world"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -111,7 +111,7 @@ mod tests_uri_path {
     fn test_invalid_path_with_hash() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users#profile"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -119,7 +119,7 @@ mod tests_uri_path {
     fn test_invalid_path_with_square_brackets() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users[profile]"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -127,7 +127,7 @@ mod tests_uri_path {
     fn test_invalid_path_with_backslash() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users\\profile"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -135,7 +135,7 @@ mod tests_uri_path {
     fn test_invalid_path_with_raw_unicode() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users/שלום"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -143,7 +143,7 @@ mod tests_uri_path {
     fn test_invalid_percent_encoding_without_hex_digits() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users/%"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -151,7 +151,7 @@ mod tests_uri_path {
     fn test_invalid_percent_encoding_with_one_hex_digit() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users/%2"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -159,7 +159,7 @@ mod tests_uri_path {
     fn test_invalid_percent_encoding_with_non_hex_digits() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users/%GG"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -167,7 +167,7 @@ mod tests_uri_path {
     fn test_invalid_percent_encoding_with_one_non_hex_digit() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users/%2G"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -175,7 +175,7 @@ mod tests_uri_path {
     fn test_invalid_percent_encoding_with_trailing_percent() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users/profile%"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -183,7 +183,7 @@ mod tests_uri_path {
     fn test_invalid_percent_encoding_with_incomplete_sequence() {
         assert!(matches!(
             request_parser::is_valid_uri_path("/users/%A"),
-            Err(HttpParsingErrors::InvalidPath)
+            Err(HttpParseError::InvalidPath)
         ));
     }
 
@@ -247,20 +247,20 @@ mod tests_uri_path {
     fn test_parse_invalid_path() {
         let result = request_parser::parse_uri_path("users/profile");
 
-        assert!(matches!(result, Err(HttpParsingErrors::InvalidPath)));
+        assert!(matches!(result, Err(HttpParseError::InvalidPath)));
     }
 
     #[test]
     fn test_parse_path_with_invalid_percent_encoding() {
         let result = request_parser::parse_uri_path("/users/%GG");
 
-        assert!(matches!(result, Err(HttpParsingErrors::InvalidPath)));
+        assert!(matches!(result, Err(HttpParseError::InvalidPath)));
     }
 
     #[test]
     fn test_parse_path_with_invalid_character() {
         let result = request_parser::parse_uri_path("/users profile");
 
-        assert!(matches!(result, Err(HttpParsingErrors::InvalidPath)));
+        assert!(matches!(result, Err(HttpParseError::InvalidPath)));
     }
 }

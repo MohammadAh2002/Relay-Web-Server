@@ -1,6 +1,5 @@
 use crate::helpers::{mock_tcp_stream, parse_request};
-use relay_web_server::http::enums::methods::HttpMethod;
-use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
+use relay_web_server::http::enums::{HttpMethod, HttpParseError};
 use relay_web_server::http::request_parser;
 use std::io::BufReader;
 
@@ -68,7 +67,7 @@ mod tests_parse_request_line_function {
 
         assert!(matches!(
             result.unwrap_err(),
-            HttpParsingErrors::InvalidRequestMethod
+            HttpParseError::InvalidRequestMethod
         ));
     }
 
@@ -120,7 +119,7 @@ mod tests_parse_request_line_function {
 
         assert!(matches!(
             result.unwrap_err(),
-            HttpParsingErrors::InvalidRequestLine
+            HttpParseError::InvalidRequestLine
         ));
     }
 
@@ -140,7 +139,7 @@ mod tests_parse_request_line_function {
 
             assert!(matches!(
                 result.unwrap_err(),
-                HttpParsingErrors::InvalidRequestLine
+                HttpParseError::InvalidRequestLine
             ));
         }
     }

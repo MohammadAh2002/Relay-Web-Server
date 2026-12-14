@@ -1,8 +1,6 @@
-use crate::http::enums::status_code::HttpStatus;
-use crate::http::models::http_header::HttpHeader;
-use crate::http::models::http_request::HttpRequest;
-use crate::http::models::http_response::HttpResponse;
-use crate::http::respone_writer::write_respone;
+use crate::http::enums::HttpStatus;
+use crate::http::models::{HttpHeader, HttpRequest, HttpResponse};
+use crate::http::response_writer::write_response;
 use std::collections::HashSet;
 use std::net::TcpStream;
 
@@ -35,7 +33,7 @@ pub fn handel_echo_request(parsed_request: HttpRequest, stream: &TcpStream) {
     response.headers = headers;
     response.body = body;
 
-    if let Err(error) = write_respone(stream, response) {
+    if let Err(error) = write_response(stream, response) {
         eprintln!("Failed to write echo response: {error}");
     }
 }

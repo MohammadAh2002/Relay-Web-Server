@@ -1,6 +1,5 @@
 use crate::helpers::parse_request;
-use relay_web_server::http::enums::methods::HttpMethod;
-use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
+use relay_web_server::http::enums::{HttpMethod, HttpParseError};
 
 #[cfg(test)]
 mod tests_main_parse_function {
@@ -36,7 +35,7 @@ mod tests_main_parse_function {
 
         assert!(matches!(
             result.unwrap_err(),
-            HttpParsingErrors::InvalidRequestLine
+            HttpParseError::InvalidRequestLine
         ));
     }
 
@@ -53,7 +52,7 @@ mod tests_main_parse_function {
 
         assert!(matches!(
             result.unwrap_err(),
-            HttpParsingErrors::ConflictingBodyHeaders
+            HttpParseError::ConflictingBodyHeaders
         ));
     }
 
@@ -68,11 +67,11 @@ mod tests_main_parse_function {
 
         assert_eq!(result.path.segments, vec!["users"]);
         assert!(!result.path.trailing_slash);
-        assert_eq!(result.queryparameter.len(), 2);
-        assert_eq!(result.queryparameter[0].key, "active");
-        assert_eq!(result.queryparameter[0].value, "true");
-        assert_eq!(result.queryparameter[1].key, "page");
-        assert_eq!(result.queryparameter[1].value, "2");
+        assert_eq!(result.query_parameters.len(), 2);
+        assert_eq!(result.query_parameters[0].key, "active");
+        assert_eq!(result.query_parameters[0].value, "true");
+        assert_eq!(result.query_parameters[1].key, "page");
+        assert_eq!(result.query_parameters[1].value, "2");
     }
 
     #[test]

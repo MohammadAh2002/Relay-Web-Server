@@ -1,5 +1,5 @@
-use crate::http::enums::status_code::HttpStatus;
-use crate::http::models::http_header::HttpHeader;
+use crate::http::enums::HttpStatus;
+use crate::http::models::HttpHeader;
 use std::collections::HashSet;
 
 pub struct HttpResponse {

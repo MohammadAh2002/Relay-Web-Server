@@ -1,11 +1,9 @@
-use crate::http::enums::status_code::HttpStatus;
-use crate::http::models::http_error::HttpError;
-use crate::http::models::http_header::HttpHeader;
-use crate::http::models::http_response::HttpResponse;
+use crate::http::enums::HttpStatus;
+use crate::http::models::{HttpError, HttpHeader, HttpResponse};
 
 use std::collections::HashSet;
 
-pub fn build_respone(response: HttpResponse) -> Result<Vec<u8>, HttpError> {
+pub fn build_response(response: HttpResponse) -> Result<Vec<u8>, HttpError> {
     let status_line = build_status_line(&response.status)
         .map_err(|e| e.context("Failed to build status line"))?;
 
@@ -39,7 +37,7 @@ pub fn build_status_line(status: &HttpStatus) -> Result<String, HttpError> {
     if *status == HttpStatus::Default || status.code() == 0 {
         return Err(HttpError::new(
             HttpStatus::InternalServerError,
-            "somthing went wrong in building the respone",
+            "something went wrong in building the response",
         ));
     }
 

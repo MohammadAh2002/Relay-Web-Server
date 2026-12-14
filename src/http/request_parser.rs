@@ -5,14 +5,12 @@ use std::{
 
 use std::collections::HashSet;
 
-use crate::http::enums::methods::HttpMethod;
-use crate::http::models::http_header::HttpHeader;
-use crate::http::models::http_request::HttpRequest;
-use crate::http::models::parsed_request_body::ParsedRequestBody;
-use crate::http::models::query_parameter::QueryParameter;
-use crate::http::{enums::parse_errors::HttpParsingErrors, models::parsed_path::ParsedPath};
+use crate::http::enums::{HttpMethod, HttpParseError};
+use crate::http::models::{
+    HttpHeader, HttpRequest, ParsedPath, ParsedRequestBody, QueryParameter,
+};
 
-pub fn parse_request(stream: &TcpStream) -> Result<HttpRequest, HttpParsingErrors> {
+pub fn parse_request(stream: &TcpStream) -> Result<HttpRequest, HttpParseError> {
     let mut buf_reader: BufReader<&TcpStream> = BufReader::new(stream);
 
     let (method, request_target, version) = parse_request_line(&mut buf_reader)?;
@@ -40,7 +38,7 @@ pub fn parse_request(stream: &TcpStream) -> Result<HttpRequest, HttpParsingError
         .find(|h| h.key.eq_ignore_ascii_case("Transfer-Encoding"));
 
     if content_length.is_some() && transfer_encoding.is_some() {
-        return Err(HttpParsingErrors::ConflictingBodyHeaders);
+        return Err(HttpParseError::ConflictingBodyHeaders);
     }
 
     let body_size_header = transfer_encoding.or(content_length);
@@ -67,23 +65,23 @@ pub fn parse_request(stream: &TcpStream) -> Result<HttpRequest, HttpParsingError
 
 pub fn parse_request_line(
     buf_reader: &mut BufReader<&TcpStream>,
-) -> Result<(HttpMethod, String, String), HttpParsingErrors> {
+) -> Result<(HttpMethod, String, String), HttpParseError> {
     let mut request_line: String = String::new();
 
     buf_reader.read_line(&mut request_line)?;
 
     let mut parts = request_line.split_whitespace();
 
-    let method = parts.next().ok_or(HttpParsingErrors::InvalidRequestLine)?;
+    let method = parts.next().ok_or(HttpParseError::InvalidRequestLine)?;
 
     let method: HttpMethod = method.parse()?;
 
-    let path = parts.next().ok_or(HttpParsingErrors::InvalidRequestLine)?;
+    let path = parts.next().ok_or(HttpParseError::InvalidRequestLine)?;
 
-    let version = parts.next().ok_or(HttpParsingErrors::InvalidRequestLine)?;
+    let version = parts.next().ok_or(HttpParseError::InvalidRequestLine)?;
 
     if parts.next().is_some() {
-        return Err(HttpParsingErrors::InvalidRequestLine);
+        return Err(HttpParseError::InvalidRequestLine);
     }
 
     let version = parse_http_version(version)?;
@@ -91,21 +89,21 @@ pub fn parse_request_line(
     Ok((method, path.to_string(), version))
 }
 
-fn parse_http_version(version: &str) -> Result<String, HttpParsingErrors> {
+fn parse_http_version(version: &str) -> Result<String, HttpParseError> {
     let version = version
         .strip_prefix("HTTP/")
-        .ok_or(HttpParsingErrors::InvalidRequestLine)?;
+        .ok_or(HttpParseError::InvalidRequestLine)?;
 
     let (major, minor) = version
         .split_once('.')
-        .ok_or(HttpParsingErrors::InvalidRequestLine)?;
+        .ok_or(HttpParseError::InvalidRequestLine)?;
 
     if major.is_empty()
         || minor.is_empty()
         || !major.bytes().all(|b| b.is_ascii_digit())
         || !minor.bytes().all(|b| b.is_ascii_digit())
     {
-        return Err(HttpParsingErrors::InvalidRequestLine);
+        return Err(HttpParseError::InvalidRequestLine);
     }
 
     Ok(version.to_string())
@@ -113,7 +111,7 @@ fn parse_http_version(version: &str) -> Result<String, HttpParsingErrors> {
 
 pub fn parse_request_headers(
     buf_reader: &mut BufReader<&TcpStream>,
-) -> Result<HashSet<HttpHeader>, HttpParsingErrors> {
+) -> Result<HashSet<HttpHeader>, HttpParseError> {
     let mut headers: HashSet<HttpHeader> = HashSet::new();
     let mut line = String::new();
 
@@ -123,7 +121,7 @@ pub fn parse_request_headers(
         buf_reader.read_line(&mut line)?;
 
         if line.is_empty() {
-            return Err(HttpParsingErrors::InvalidHeader); // Connection closed
+            return Err(HttpParseError::InvalidHeader); // Connection closed
         }
 
         // Empty line means end of headers
@@ -138,7 +136,7 @@ pub fn parse_request_headers(
                 .iter()
                 .any(|h| h.key.eq_ignore_ascii_case("content-length"))
         {
-            return Err(HttpParsingErrors::InvalidHeader);
+            return Err(HttpParseError::InvalidHeader);
         }
 
         headers.insert(header);
@@ -150,28 +148,28 @@ pub fn parse_request_headers(
 pub fn parse_request_body(
     buf_reader: &mut BufReader<&TcpStream>,
     body_size_header: &HttpHeader,
-) -> Result<Option<ParsedRequestBody>, HttpParsingErrors> {
+) -> Result<Option<ParsedRequestBody>, HttpParseError> {
     if body_size_header.key.eq_ignore_ascii_case("Content-Length") {
-        return proccess_content_length(buf_reader, body_size_header);
+        return process_content_length(buf_reader, body_size_header);
     } else if body_size_header
         .key
         .eq_ignore_ascii_case("Transfer-Encoding")
     {
-        return proccess_teransfer_encoding(buf_reader, body_size_header);
+        return process_transfer_encoding(buf_reader, body_size_header);
     }
 
     return Ok(None);
 }
 
-pub fn process_single_header_field(header: &str) -> Result<HttpHeader, HttpParsingErrors> {
+pub fn process_single_header_field(header: &str) -> Result<HttpHeader, HttpParseError> {
     let header = header.trim_end_matches(|c| c == '\r' || c == '\n');
 
     let (key, value) = header
         .split_once(':')
-        .ok_or(HttpParsingErrors::InvalidHeader)?;
+        .ok_or(HttpParseError::InvalidHeader)?;
 
     if key.is_empty() {
-        return Err(HttpParsingErrors::InvalidHeader);
+        return Err(HttpParseError::InvalidHeader);
     }
 
     let valid_token = key
@@ -179,15 +177,15 @@ pub fn process_single_header_field(header: &str) -> Result<HttpHeader, HttpParsi
         .all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b));
 
     if !valid_token {
-        return Err(HttpParsingErrors::InvalidHeader);
+        return Err(HttpParseError::InvalidHeader);
     }
 
     if value.contains('\r') || value.contains('\n') {
-        return Err(HttpParsingErrors::InvalidHeader);
+        return Err(HttpParseError::InvalidHeader);
     }
 
     if value.bytes().any(|b| (b < 0x20 && b != b'\t') || b == 0x7F) {
-        return Err(HttpParsingErrors::InvalidHeader);
+        return Err(HttpParseError::InvalidHeader);
     }
 
     let value = value.trim_matches([' ', '\t']);
@@ -198,14 +196,14 @@ pub fn process_single_header_field(header: &str) -> Result<HttpHeader, HttpParsi
     })
 }
 
-fn proccess_content_length(
+fn process_content_length(
     buf_reader: &mut BufReader<&TcpStream>,
     body_size_header: &HttpHeader,
-) -> Result<Option<ParsedRequestBody>, HttpParsingErrors> {
+) -> Result<Option<ParsedRequestBody>, HttpParseError> {
     let length: usize = body_size_header
         .value
         .parse()
-        .map_err(|_| HttpParsingErrors::InvalidRequestBody)?;
+        .map_err(|_| HttpParseError::InvalidRequestBody)?;
 
     if length == 0 {
         return Ok(Some(ParsedRequestBody {
@@ -224,12 +222,12 @@ fn proccess_content_length(
     }));
 }
 
-fn proccess_teransfer_encoding(
+fn process_transfer_encoding(
     buf_reader: &mut BufReader<&TcpStream>,
     body_size_header: &HttpHeader,
-) -> Result<Option<ParsedRequestBody>, HttpParsingErrors> {
+) -> Result<Option<ParsedRequestBody>, HttpParseError> {
     if !body_size_header.value.eq_ignore_ascii_case("chunked") {
-        return Err(HttpParsingErrors::InvalidRequestBody);
+        return Err(HttpParseError::InvalidRequestBody);
     }
 
     let mut body: Vec<u8> = Vec::new();
@@ -246,12 +244,12 @@ fn proccess_teransfer_encoding(
             .unwrap_or((chunk_size_line, ""));
 
         let chunk_size =
-            usize::from_str_radix(size, 16).map_err(|_| HttpParsingErrors::InvalidRequestBody)?;
+            usize::from_str_radix(size, 16).map_err(|_| HttpParseError::InvalidRequestBody)?;
 
         if chunk_size == 0 {
             // read trailer field
 
-            let trailers: Option<Vec<HttpHeader>> = proccess_trailer(buf_reader)?;
+            let trailers: Option<Vec<HttpHeader>> = process_trailer(buf_reader)?;
 
             return Ok(Some(ParsedRequestBody {
                 body: Some(body),
@@ -270,14 +268,14 @@ fn proccess_teransfer_encoding(
         buf_reader.read_exact(&mut crlf)?;
 
         if crlf != *b"\r\n" {
-            return Err(HttpParsingErrors::InvalidRequestBody);
+            return Err(HttpParseError::InvalidRequestBody);
         }
     }
 }
 
-fn proccess_trailer(
+fn process_trailer(
     buf_reader: &mut BufReader<&TcpStream>,
-) -> Result<Option<Vec<HttpHeader>>, HttpParsingErrors> {
+) -> Result<Option<Vec<HttpHeader>>, HttpParseError> {
     let mut trailer_line = String::new();
     let mut trailers: Vec<HttpHeader> = Vec::new();
 
@@ -288,7 +286,7 @@ fn proccess_trailer(
 
         // Unexpected end of stream
         if trailer_line.is_empty() {
-            return Err(HttpParsingErrors::InvalidRequestBody);
+            return Err(HttpParseError::InvalidRequestBody);
         }
 
         // End of trailer section
@@ -302,7 +300,7 @@ fn proccess_trailer(
             .iter()
             .any(|f| trailer.key.eq_ignore_ascii_case(f))
         {
-            return Err(HttpParsingErrors::InvalidRequestBody);
+            return Err(HttpParseError::InvalidRequestBody);
         }
 
         trailers.push(trailer);
@@ -315,15 +313,15 @@ fn proccess_trailer(
     }
 }
 
-pub fn parse_uri_path(path: &str) -> Result<Vec<String>, HttpParsingErrors> {
+pub fn parse_uri_path(path: &str) -> Result<Vec<String>, HttpParseError> {
     is_valid_uri_path(path)?;
 
     Ok(path.split('/').skip(1).map(str::to_owned).collect())
 }
 
-pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
+pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParseError> {
     if !path.starts_with('/') {
-        return Err(HttpParsingErrors::InvalidPath);
+        return Err(HttpParseError::InvalidPath);
     }
 
     let bytes = path.as_bytes();
@@ -342,7 +340,7 @@ pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
                 || !bytes[i + 1].is_ascii_hexdigit()
                 || !bytes[i + 2].is_ascii_hexdigit()
             {
-                return Err(HttpParsingErrors::InvalidPath);
+                return Err(HttpParseError::InvalidPath);
             }
 
             i += 3;
@@ -371,7 +369,7 @@ pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
             );
 
         if !is_pchar {
-            return Err(HttpParsingErrors::InvalidPath);
+            return Err(HttpParseError::InvalidPath);
         }
 
         i += 1;
@@ -380,7 +378,7 @@ pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParsingErrors> {
     Ok(())
 }
 
-pub fn parse_query_parameters(query: &str) -> Result<Vec<QueryParameter>, HttpParsingErrors> {
+pub fn parse_query_parameters(query: &str) -> Result<Vec<QueryParameter>, HttpParseError> {
     is_valid_uri_query(query)?;
 
     let mut result: Vec<QueryParameter> = Vec::new();
@@ -393,7 +391,7 @@ pub fn parse_query_parameters(query: &str) -> Result<Vec<QueryParameter>, HttpPa
                 result.push(QueryParameter::new(key.to_string(), value.to_string()));
             }
             None => {
-                return Err(HttpParsingErrors::Invalidqueryparameter);
+                return Err(HttpParseError::InvalidQueryParameter);
             }
         }
     }
@@ -401,7 +399,7 @@ pub fn parse_query_parameters(query: &str) -> Result<Vec<QueryParameter>, HttpPa
     Ok(result)
 }
 
-pub fn is_valid_uri_query(query: &str) -> Result<(), HttpParsingErrors> {
+pub fn is_valid_uri_query(query: &str) -> Result<(), HttpParseError> {
     let bytes = query.as_bytes();
     let mut i = 0;
 
@@ -413,7 +411,7 @@ pub fn is_valid_uri_query(query: &str) -> Result<(), HttpParsingErrors> {
                 || !bytes[i + 1].is_ascii_hexdigit()
                 || !bytes[i + 2].is_ascii_hexdigit()
             {
-                return Err(HttpParsingErrors::Invalidquery);
+                return Err(HttpParseError::InvalidQuery);
             }
 
             i += 3;
@@ -444,7 +442,7 @@ pub fn is_valid_uri_query(query: &str) -> Result<(), HttpParsingErrors> {
         let is_query_character = is_pchar || byte == b'/' || byte == b'?';
 
         if !is_query_character {
-            return Err(HttpParsingErrors::Invalidquery);
+            return Err(HttpParseError::InvalidQuery);
         }
 
         i += 1;
@@ -453,13 +451,13 @@ pub fn is_valid_uri_query(query: &str) -> Result<(), HttpParsingErrors> {
     Ok(())
 }
 
-pub fn is_valid_parameter(key: &str, value: &str) -> Result<(), HttpParsingErrors> {
+pub fn is_valid_parameter(key: &str, value: &str) -> Result<(), HttpParseError> {
     if key.is_empty() {
-        return Err(HttpParsingErrors::Invalidqueryparameter);
+        return Err(HttpParseError::InvalidQueryParameter);
     }
 
     if value.is_empty() {
-        return Err(HttpParsingErrors::Invalidqueryparameter);
+        return Err(HttpParseError::InvalidQueryParameter);
     }
 
     Ok(())

@@ -1,4 +1,4 @@
-use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
+use relay_web_server::http::enums::HttpParseError;
 use relay_web_server::http::request_parser;
 
 #[cfg(test)]
@@ -55,7 +55,7 @@ mod tests_query_parameters {
     fn test_parse_empty_query_errors() {
         assert!(matches!(
             request_parser::parse_query_parameters(""),
-            Err(HttpParsingErrors::Invalidqueryparameter)
+            Err(HttpParseError::InvalidQueryParameter)
         ));
     }
 

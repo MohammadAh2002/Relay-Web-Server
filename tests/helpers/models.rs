@@ -1,12 +1,9 @@
 #![allow(dead_code)]
 
-use relay_web_server::http::enums::methods::HttpMethod;
-use relay_web_server::http::enums::status_code::HttpStatus;
-use relay_web_server::http::models::http_header::HttpHeader;
-use relay_web_server::http::models::http_request::HttpRequest;
-use relay_web_server::http::models::http_response::HttpResponse;
-use relay_web_server::http::models::parsed_path::ParsedPath;
-use relay_web_server::http::models::parsed_request_body::ParsedRequestBody;
+use relay_web_server::http::enums::{HttpMethod, HttpStatus};
+use relay_web_server::http::models::{
+    HttpHeader, HttpRequest, HttpResponse, ParsedPath, ParsedRequestBody,
+};
 use std::collections::HashSet;
 
 pub fn header(key: &str, value: &str) -> HttpHeader {

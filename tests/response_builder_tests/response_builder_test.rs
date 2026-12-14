@@ -1,18 +1,18 @@
 use crate::helpers::{headers, response};
-use relay_web_server::http::enums::status_code::HttpStatus;
+use relay_web_server::http::enums::HttpStatus;
 use relay_web_server::http::response_builder;
 
 #[cfg(test)]
-mod tests_build_respone_function {
+mod tests_build_response_function {
     use super::*;
 
     #[test]
-    fn test_success_build_respone() {
+    fn test_success_build_response() {
         let headers = headers(&[("Content-Type", "text/plain")]);
 
         let response = response(HttpStatus::Ok, headers, Some(b"hello".to_vec()));
 
-        let result = response_builder::build_respone(response);
+        let result = response_builder::build_response(response);
 
         assert!(result.is_ok());
 
@@ -26,10 +26,10 @@ mod tests_build_respone_function {
     }
 
     #[test]
-    fn test_success_build_respone_without_headers_or_body() {
+    fn test_success_build_response_without_headers_or_body() {
         let response = response(HttpStatus::Ok, headers(&[]), None);
 
-        let result = response_builder::build_respone(response);
+        let result = response_builder::build_response(response);
 
         assert!(result.is_ok());
 
@@ -38,32 +38,32 @@ mod tests_build_respone_function {
     }
 
     #[test]
-    fn test_fail_build_respone_with_invalid_header() {
+    fn test_fail_build_response_with_invalid_header() {
         // header value with CR/LF fails validation inside build_headers
         let headers = headers(&[("X-Bad", "line1\r\nline2")]);
 
         let response = response(HttpStatus::Ok, headers, None);
 
-        let result = response_builder::build_respone(response);
+        let result = response_builder::build_response(response);
 
         assert!(result.is_err());
     }
 
     #[test]
-    fn test_build_respone_without_headers_should_not_emit_extra_crlf() {
+    fn test_build_response_without_headers_should_not_emit_extra_crlf() {
         let response = response(HttpStatus::Ok, headers(&[]), None);
 
-        let result = response_builder::build_respone(response).ok().unwrap();
+        let result = response_builder::build_response(response).ok().unwrap();
 
         assert_eq!(result, b"HTTP/1.1 200 OK\r\n\r\n".to_vec());
     }
 
     #[test]
-    fn test_build_respone_should_preserve_binary_body() {
+    fn test_build_response_should_preserve_binary_body() {
         let binary_body = vec![0x89, 0x50, 0x4E, 0x47, 0x00, 0xFF, 0xFE];
         let response = response(HttpStatus::Ok, headers(&[]), Some(binary_body.clone()));
 
-        let result = response_builder::build_respone(response).ok().unwrap();
+        let result = response_builder::build_response(response).ok().unwrap();
 
         assert!(result.ends_with(&binary_body));
     }

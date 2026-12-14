@@ -1,4 +1,6 @@
-use crate::http::enums::parse_errors::HttpParsingErrors;
+use std::str::FromStr;
+
+use crate::http::enums::HttpParseError;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum HttpMethod {
@@ -10,10 +12,8 @@ pub enum HttpMethod {
     PATCH,
 }
 
-use std::str::FromStr;
-
 impl FromStr for HttpMethod {
-    type Err = HttpParsingErrors;
+    type Err = HttpParseError;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
@@ -23,7 +23,7 @@ impl FromStr for HttpMethod {
             "DELETE" => Ok(HttpMethod::DELETE),
             "HEAD" => Ok(HttpMethod::HEAD),
             "PATCH" => Ok(HttpMethod::PATCH),
-            _ => Err(HttpParsingErrors::InvalidRequestMethod),
+            _ => Err(HttpParseError::InvalidRequestMethod),
         }
     }
 }

@@ -1,4 +1,4 @@
-use crate::http::models::http_header::HttpHeader;
+use crate::http::models::HttpHeader;
 
 #[derive(Debug)]
 pub struct ParsedRequestBody {

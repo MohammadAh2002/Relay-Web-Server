@@ -1,10 +1,11 @@
 use std::io;
+
 use thiserror::Error;
 
-use crate::http::enums::status_code::HttpStatus;
+use crate::http::enums::HttpStatus;
 
 #[derive(Error, Debug)]
-pub enum HttpParsingErrors {
+pub enum HttpParseError {
     #[error("Invalid Request")]
     InvalidRequest,
 
@@ -27,10 +28,10 @@ pub enum HttpParsingErrors {
     ConflictingBodyHeaders,
 
     #[error("Invalid query")]
-    Invalidquery,
+    InvalidQuery,
 
     #[error("Invalid query parameter")]
-    Invalidqueryparameter,
+    InvalidQueryParameter,
 
     #[error("Failed To Parse")]
     FailToParse,
@@ -39,7 +40,7 @@ pub enum HttpParsingErrors {
     Io(#[from] io::Error),
 }
 
-impl HttpParsingErrors {
+impl HttpParseError {
     pub fn status_code(&self) -> HttpStatus {
         match self {
             Self::InvalidRequest
@@ -49,8 +50,8 @@ impl HttpParsingErrors {
             | Self::InvalidRequestBody
             | Self::ConflictingBodyHeaders
             | Self::FailToParse
-            | Self::Invalidqueryparameter
-            | Self::Invalidquery
+            | Self::InvalidQueryParameter
+            | Self::InvalidQuery
             | Self::InvalidPath => HttpStatus::BadRequest,
 
             Self::Io(_) => HttpStatus::InternalServerError,

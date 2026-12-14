@@ -1,6 +1,6 @@
 use crate::helpers::{capture_response, request};
 use relay_web_server::handlers::static_files_handler::handel_static_file_request;
-use relay_web_server::http::enums::methods::HttpMethod;
+use relay_web_server::http::enums::HttpMethod;
 use std::collections::HashSet;
 
 fn static_file_response(path: &str) -> String {

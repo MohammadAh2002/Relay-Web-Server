@@ -1,5 +1,5 @@
 use crate::helpers::parse_request;
-use relay_web_server::http::enums::parse_errors::HttpParsingErrors;
+use relay_web_server::http::enums::HttpParseError;
 use relay_web_server::http::request_parser;
 
 #[cfg(test)]
@@ -37,10 +37,7 @@ mod tests_parse_request_headers_function {
 
         let result = parse_request(request);
 
-        assert!(matches!(
-            result.unwrap_err(),
-            HttpParsingErrors::InvalidHeader
-        ));
+        assert!(matches!(result.unwrap_err(), HttpParseError::InvalidHeader));
     }
 
     #[test]
@@ -50,10 +47,7 @@ mod tests_parse_request_headers_function {
 
         let result = parse_request(request);
 
-        assert!(matches!(
-            result.unwrap_err(),
-            HttpParsingErrors::InvalidHeader
-        ));
+        assert!(matches!(result.unwrap_err(), HttpParseError::InvalidHeader));
     }
 
     #[test]
@@ -66,10 +60,7 @@ mod tests_parse_request_headers_function {
 
         let result = parse_request(request);
 
-        assert!(matches!(
-            result.unwrap_err(),
-            HttpParsingErrors::InvalidHeader
-        ));
+        assert!(matches!(result.unwrap_err(), HttpParseError::InvalidHeader));
     }
 }
 
@@ -145,10 +136,7 @@ mod tests_process_single_header_field {
 
         let result = request_parser::process_single_header_field(header);
 
-        assert!(matches!(
-            result.unwrap_err(),
-            HttpParsingErrors::InvalidHeader
-        ));
+        assert!(matches!(result.unwrap_err(), HttpParseError::InvalidHeader));
     }
 
     #[test]
@@ -234,6 +222,6 @@ mod tests_process_single_header_field {
     fn test_process_header_with_embedded_crlf() {
         let result = request_parser::process_single_header_field("Host: local\r\nhost");
 
-        assert!(matches!(result, Err(HttpParsingErrors::InvalidHeader)));
+        assert!(matches!(result, Err(HttpParseError::InvalidHeader)));
     }
 }

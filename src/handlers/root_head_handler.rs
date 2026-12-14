@@ -1,10 +1,9 @@
 use std::collections::HashSet;
 use std::net::TcpStream;
 
-use crate::http::enums::status_code::HttpStatus;
-use crate::http::models::http_header::HttpHeader;
-use crate::http::models::http_response::HttpResponse;
-use crate::http::respone_writer::write_respone;
+use crate::http::enums::HttpStatus;
+use crate::http::models::{HttpHeader, HttpResponse};
+use crate::http::response_writer::write_response;
 
 pub fn root_head_handler(stream: &TcpStream) {
     let mut headers: HashSet<HttpHeader> = HashSet::new();
@@ -27,7 +26,7 @@ pub fn root_head_handler(stream: &TcpStream) {
     response.headers = headers;
     response.body = None;
 
-    if let Err(error) = write_respone(&stream, response) {
+    if let Err(error) = write_response(&stream, response) {
         eprintln!("Failed to write static file response: {error}");
     }
 }

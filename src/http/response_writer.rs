@@ -1,11 +1,10 @@
-use crate::http::models::http_error::HttpError;
-use crate::http::models::http_response::HttpResponse;
-use crate::http::response_builder::build_respone;
+use crate::http::models::{HttpError, HttpResponse};
+use crate::http::response_builder::build_response;
 use anyhow::{Context, Result};
 use std::{io::Write, net::TcpStream};
 
-pub fn write_respone(mut stream: &TcpStream, response: HttpResponse) -> Result<()> {
-    let response: Result<Vec<u8>, HttpError> = build_respone(response);
+pub fn write_response(mut stream: &TcpStream, response: HttpResponse) -> Result<()> {
+    let response: Result<Vec<u8>, HttpError> = build_response(response);
 
     match response {
         Ok(result) => {

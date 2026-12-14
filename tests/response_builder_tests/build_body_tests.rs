@@ -1,5 +1,5 @@
 use crate::helpers::{headers, response};
-use relay_web_server::http::enums::status_code::HttpStatus;
+use relay_web_server::http::enums::HttpStatus;
 use relay_web_server::http::response_builder;
 
 #[cfg(test)]

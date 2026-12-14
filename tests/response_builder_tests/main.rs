@@ -4,4 +4,4 @@ mod build_status_line_tests;
 #[path = "../helpers/mod.rs"]
 mod helpers;
 mod response_builder_test;
-mod write_respone_tests;
+mod write_response_tests;
