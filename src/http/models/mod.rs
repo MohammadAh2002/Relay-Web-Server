@@ -1,4 +1,5 @@
 mod byte_range;
+mod extracted_range;
 mod http_error;
 mod http_header;
 mod http_request;
@@ -8,6 +9,7 @@ mod parsed_request_body;
 mod query_parameter;
 
 pub use byte_range::ByteRange;
+pub use extracted_range::ExtractedRange;
 pub use http_error::HttpError;
 pub use http_header::HttpHeader;
 pub use http_request::HttpRequest;

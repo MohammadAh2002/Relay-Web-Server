@@ -5,6 +5,8 @@ pub enum HttpStatus {
     BadRequest,
     NotFound,
     InternalServerError,
+    PartialContent,
+    RangeNotSatisfiable,
     Default,
 }
 
@@ -16,6 +18,8 @@ impl HttpStatus {
             Self::BadRequest => 400,
             Self::NotFound => 404,
             Self::InternalServerError => 500,
+            Self::PartialContent => 206,
+            Self::RangeNotSatisfiable => 416,
             Self::Default => 0,
         }
     }
@@ -27,6 +31,8 @@ impl HttpStatus {
             Self::BadRequest => "Bad Request",
             Self::NotFound => "Not Found",
             Self::InternalServerError => "Internal Server Error",
+            Self::PartialContent => "Partial Content",
+            Self::RangeNotSatisfiable => "Range Not Satisfiable",
             Self::Default => "Default",
         }
     }

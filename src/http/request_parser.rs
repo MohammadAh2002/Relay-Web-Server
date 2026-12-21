@@ -6,9 +6,7 @@ use std::{
 use std::collections::HashSet;
 
 use crate::http::enums::{HttpMethod, HttpParseError};
-use crate::http::models::{
-    HttpHeader, HttpRequest, ParsedPath, ParsedRequestBody, QueryParameter,
-};
+use crate::http::models::{HttpHeader, HttpRequest, ParsedPath, ParsedRequestBody, QueryParameter};
 
 pub fn parse_request(stream: &TcpStream) -> Result<HttpRequest, HttpParseError> {
     let mut buf_reader: BufReader<&TcpStream> = BufReader::new(stream);

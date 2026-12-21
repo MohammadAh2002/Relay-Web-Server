@@ -47,6 +47,11 @@ The server handles HTTP requests through the following routes:
 - **`/` — Main Page:** returns the server's main HTML page.
 - **`/echo` — Echo Request:** returns the same request received by the server.
 - **`/staticfile/<filename.ext>` — Static Files:** returns a file from the static files directory. Static file requests must start with `/staticfile/`, followed by the filename (for example, `/staticfile/main.html`).
+- **Range Requests:** The server supports HTTP Range Requests for static files (RFC 9110, Section 14). Clients can request specific byte ranges using the `Range` header. For example:
+  - Single range: `Range: bytes=0-1023`
+  - Multiple ranges: `Range: bytes=0-499,1000-1499`
+
+  The server responds with `206 Partial Content` for valid ranges, `416 Range Not Satisfiable` for invalid ranges, and includes an `Accept-Ranges: bytes` header to advertise support.
 - **Missing Static File:** if the requested file does not exist, the server returns the error page.
 
 ## 📚 Learning Resources
