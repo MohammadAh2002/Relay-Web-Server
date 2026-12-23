@@ -1,3 +1,5 @@
+![Relay Web Server](assets/relay-web-server.png)
+
 # Relay – Rust Web Server
 
 I have always been interested in understanding how things work internally, rather than simply using existing tools and technologies. I wanted to take that curiosity further by building something from scratch, so I decided to build a web server to explore how web servers actually work and strengthen my knowledge of networking and HTTP.
@@ -63,6 +65,13 @@ The project was developed with reference to the following documentation, Courses
 - [RFC 9110 – HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110)
 - [RFC 9112 – HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112)
 - [Build Your Own Web Server In Node.JS | Build Your Own Web Server From Scratch In Node.JS](https://build-your-own.org/webserver/)
-- [YouTube Playlist](https://youtube.com/playlist?list=PLAuGQNR28pW56GigraPdiI0oKwcs8gglW&si=qV4wKOqIil1r78KU)
+- [Create a Simple HTTP Server in Java Tutorial Series](https://youtube.com/playlist?list=PLAuGQNR28pW56GigraPdiI0oKwcs8gglW&si=qV4wKOqIil1r78KU)
 
 It was a great experience writing code by hand, no AI — understanding how things are built, how they work, and more.
+
+## License
+
+This project is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Mohammad Ahmad.
