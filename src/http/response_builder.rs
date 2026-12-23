@@ -3,6 +3,23 @@ use crate::http::models::{HttpError, HttpHeader, HttpResponse};
 
 use std::collections::HashSet;
 
+pub fn insert_common_headers(response: &mut HttpResponse) {
+    response.headers.insert(HttpHeader {
+        key: "source".to_string(),
+        value: "relay_web_server".to_string(),
+    });
+
+    response.headers.insert(HttpHeader {
+        key: "Accept-Ranges".to_string(),
+        value: "bytes".to_string(),
+    });
+
+    response.headers.insert(HttpHeader {
+        key: "Creator".to_string(),
+        value: "mohammad".to_string(),
+    });
+}
+
 pub fn build_response(response: HttpResponse) -> Result<Vec<u8>, HttpError> { // Builds and validates HTTP response per RFC 7230 specifications
     let status_line = build_status_line(&response.status)
         .map_err(|e| e.context("Failed to build status line"))?;

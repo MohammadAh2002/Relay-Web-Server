@@ -5,11 +5,12 @@ use crate::helpers::{
 use relay_web_server::handlers::static_files_handler::{
     build_head_response, build_multipart_range_response, build_range_not_satisfiable_response,
     build_single_range_response, content_type_for, extract_ranges, generate_boundary,
-    handel_static_file_request, handle_get_request, initialize_response, insert_common_headers,
+    handel_static_file_request, handle_get_request, initialize_response,
     insert_content_type, resolve_file_uri, send_full_body, validate_and_parse_range_header,
 };
 use relay_web_server::http::enums::{HttpMethod, HttpStatus, RangeParseError};
 use relay_web_server::http::models::HttpResponse;
+use relay_web_server::http::response_builder::insert_common_headers;
 use std::collections::HashSet;
 
 fn static_file_response(path: &str) -> String {
@@ -389,7 +390,8 @@ mod tests_initialize_response {
 
     #[test]
     fn test_ok_status() {
-        let response = initialize_response(HttpStatus::Ok);
+        let mut response = initialize_response(HttpStatus::Ok);
+        insert_common_headers(&mut response);
         assert_eq!(response.status, HttpStatus::Ok);
         assert!(has_header(&response, "source"));
         assert!(has_header(&response, "Accept-Ranges"));
@@ -397,10 +399,11 @@ mod tests_initialize_response {
 
     #[test]
     fn test_not_found_status() {
-        let response = initialize_response(HttpStatus::NotFound);
+        let mut response = initialize_response(HttpStatus::NotFound);
+        insert_common_headers(&mut response);
         assert_eq!(response.status, HttpStatus::NotFound);
         assert!(has_header(&response, "source"));
-        assert!(!has_header(&response, "Accept-Ranges"));
+        assert!(has_header(&response, "Accept-Ranges"));
     }
 }
 
@@ -409,19 +412,12 @@ mod tests_insert_common_headers {
     use super::*;
 
     #[test]
-    fn test_with_ranges() {
+    fn test_insert_common_headers() {
         let mut response = HttpResponse::new();
-        insert_common_headers(&mut response, true);
+        insert_common_headers(&mut response);
         assert!(has_header(&response, "source"));
         assert!(has_header(&response, "Accept-Ranges"));
-    }
-
-    #[test]
-    fn test_without_ranges() {
-        let mut response = HttpResponse::new();
-        insert_common_headers(&mut response, false);
-        assert!(has_header(&response, "source"));
-        assert!(!has_header(&response, "Accept-Ranges"));
+        assert!(has_header(&response, "Support-Caching"));
     }
 }
 
@@ -431,7 +427,9 @@ mod tests_send_full_body {
 
     #[test]
     fn test_send_full_body() {
-        let mut response = initialize_response(HttpStatus::Ok);
+        let mut response = HttpResponse::new();
+        response.status = HttpStatus::Ok;
+        insert_common_headers(&mut response);
         let body = b"Hello, World!";
         send_full_body(&mut response, "test.html", body);
         assert_response_headers(&response, HttpStatus::Ok, &["Content-Type", "Content-Length"]);
@@ -445,7 +443,9 @@ mod tests_build_head_response {
 
     #[test]
     fn test_head_response() {
-        let mut response = initialize_response(HttpStatus::Ok);
+        let mut response = HttpResponse::new();
+        response.status = HttpStatus::Ok;
+        insert_common_headers(&mut response);
         let body = b"Hello, World!";
         build_head_response(&mut response, "test.html", body);
         assert_response_headers(&response, HttpStatus::Ok, &["Content-Type", "Content-Length"]);
@@ -459,7 +459,9 @@ mod tests_build_single_range_response {
 
     #[test]
     fn test_single_range() {
-        let mut response = initialize_response(HttpStatus::Ok);
+        let mut response = HttpResponse::new();
+        response.status = HttpStatus::Ok;
+        insert_common_headers(&mut response);
         let body = b"Hello, World!";
         let range = create_extracted_range(0, 4, b"Hello");
         build_single_range_response(&mut response, "test.html", body, &range);
@@ -474,7 +476,9 @@ mod tests_build_range_not_satisfiable_response {
 
     #[test]
     fn test_range_not_satisfiable() {
-        let mut response = initialize_response(HttpStatus::Ok);
+        let mut response = HttpResponse::new();
+        response.status = HttpStatus::Ok;
+        insert_common_headers(&mut response);
         let body = b"Hello, World!";
         build_range_not_satisfiable_response(&mut response, body);
         assert_response_headers(&response, HttpStatus::RangeNotSatisfiable, &["Content-Range", "Content-Length"]);
@@ -501,7 +505,9 @@ mod tests_build_multipart_range_response {
 
     #[test]
     fn test_multipart_range() {
-        let mut response = initialize_response(HttpStatus::Ok);
+        let mut response = HttpResponse::new();
+        response.status = HttpStatus::Ok;
+        insert_common_headers(&mut response);
         let body = b"Hello, World!";
         let ranges = vec![
             create_extracted_range(0, 4, b"Hello"),
@@ -523,7 +529,9 @@ mod tests_handle_get_request {
 
     #[test]
     fn test_without_range_header() {
-        let mut response = initialize_response(HttpStatus::Ok);
+        let mut response = HttpResponse::new();
+        response.status = HttpStatus::Ok;
+        insert_common_headers(&mut response);
         let request = request(HttpMethod::GET, "/staticfile/test.html", HashSet::new(), None);
         let body = b"Hello, World!";
         handle_get_request(&mut response, &request, "test.html", body);
@@ -533,7 +541,9 @@ mod tests_handle_get_request {
 
     #[test]
     fn test_with_valid_range() {
-        let mut response = initialize_response(HttpStatus::Ok);
+        let mut response = HttpResponse::new();
+        response.status = HttpStatus::Ok;
+        insert_common_headers(&mut response);
         let headers = headers(&[("Range", "bytes=0-4")]);
         let request = request(HttpMethod::GET, "/staticfile/test.html", headers, None);
         let body = b"Hello, World!";
@@ -543,7 +553,9 @@ mod tests_handle_get_request {
 
     #[test]
     fn test_with_invalid_range() {
-        let mut response = initialize_response(HttpStatus::Ok);
+        let mut response = HttpResponse::new();
+        response.status = HttpStatus::Ok;
+        insert_common_headers(&mut response);
         let headers = headers(&[("Range", "bytes=invalid")]);
         let request = request(HttpMethod::GET, "/staticfile/test.html", headers, None);
         let body = b"Hello, World!";

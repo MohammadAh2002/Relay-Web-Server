@@ -2,6 +2,7 @@ use std::net::TcpStream;
 
 use crate::http::enums::{HttpMethod, HttpStatus, RangeExtractionError, RangeParseError};
 use crate::http::models::{ByteRange, ExtractedRange, HttpHeader, HttpRequest, HttpResponse};
+use crate::http::response_builder::insert_common_headers;
 use crate::http::response_writer::write_response;
 use crate::webroot::webroothandler::serve_file;
 use rand::Rng;
@@ -21,6 +22,8 @@ pub fn handel_static_file_request(path: &str, stream: &TcpStream, request: &Http
     };
 
     let mut response = initialize_response(status);
+
+    insert_common_headers(&mut response);
 
     match request.method {
         HttpMethod::GET => {
@@ -47,24 +50,7 @@ pub fn initialize_response(status: HttpStatus) -> HttpResponse {
 
     response.status = status;
 
-    let supports_ranges = response.status == HttpStatus::Ok;
-
-    insert_common_headers(&mut response, supports_ranges);
-
     response
-}
-pub fn insert_common_headers(response: &mut HttpResponse, supports_ranges: bool) {
-    response.headers.insert(HttpHeader {
-        key: "source".to_string(),
-        value: "relay_web_server".to_string(),
-    });
-
-    if supports_ranges {
-        response.headers.insert(HttpHeader {
-            key: "Accept-Ranges".to_string(),
-            value: "bytes".to_string(),
-        });
-    }
 }
 
 pub fn handle_get_request(response: &mut HttpResponse, request: &HttpRequest, uri: &str, body: &[u8]) { // Handles GET requests with Range header support per RFC 7233
