@@ -5,7 +5,7 @@ use crate::http::enums::HttpStatus;
 use crate::http::models::{HttpHeader, HttpResponse};
 use crate::http::response_writer::write_response;
 
-pub fn root_head_handler(stream: &TcpStream) {
+pub fn root_head_handler(stream: &TcpStream) { // Handles HEAD requests to root path
     let mut headers: HashSet<HttpHeader> = HashSet::new();
 
     headers.insert(HttpHeader {

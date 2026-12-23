@@ -3,7 +3,7 @@ use crate::http::models::{HttpError, HttpHeader, HttpResponse};
 
 use std::collections::HashSet;
 
-pub fn build_response(response: HttpResponse) -> Result<Vec<u8>, HttpError> {
+pub fn build_response(response: HttpResponse) -> Result<Vec<u8>, HttpError> { // Builds and validates HTTP response per RFC 7230 specifications
     let status_line = build_status_line(&response.status)
         .map_err(|e| e.context("Failed to build status line"))?;
 

@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use crate::http::enums::{HttpMethod, HttpParseError};
 use crate::http::models::{HttpHeader, HttpRequest, ParsedPath, ParsedRequestBody, QueryParameter};
 
-pub fn parse_request(stream: &TcpStream) -> Result<HttpRequest, HttpParseError> {
+pub fn parse_request(stream: &TcpStream) -> Result<HttpRequest, HttpParseError> { // Parses HTTP request per RFC 7230
     let mut buf_reader: BufReader<&TcpStream> = BufReader::new(stream);
 
     let (method, request_target, version) = parse_request_line(&mut buf_reader)?;
@@ -63,7 +63,7 @@ pub fn parse_request(stream: &TcpStream) -> Result<HttpRequest, HttpParseError> 
 
 pub fn parse_request_line(
     buf_reader: &mut BufReader<&TcpStream>,
-) -> Result<(HttpMethod, String, String), HttpParseError> {
+) -> Result<(HttpMethod, String, String), HttpParseError> { // Parses HTTP request line per RFC 7230 section 3.1.1
     let mut request_line: String = String::new();
 
     buf_reader.read_line(&mut request_line)?;
@@ -109,7 +109,7 @@ fn parse_http_version(version: &str) -> Result<String, HttpParseError> {
 
 pub fn parse_request_headers(
     buf_reader: &mut BufReader<&TcpStream>,
-) -> Result<HashSet<HttpHeader>, HttpParseError> {
+) -> Result<HashSet<HttpHeader>, HttpParseError> { // Parses HTTP headers per RFC 7230 section 3.2
     let mut headers: HashSet<HttpHeader> = HashSet::new();
     let mut line = String::new();
 
@@ -146,7 +146,7 @@ pub fn parse_request_headers(
 pub fn parse_request_body(
     buf_reader: &mut BufReader<&TcpStream>,
     body_size_header: &HttpHeader,
-) -> Result<Option<ParsedRequestBody>, HttpParseError> {
+) -> Result<Option<ParsedRequestBody>, HttpParseError> { // Parses request body per RFC 7230 section 3.3
     if body_size_header.key.eq_ignore_ascii_case("Content-Length") {
         return process_content_length(buf_reader, body_size_header);
     } else if body_size_header
@@ -197,7 +197,7 @@ pub fn process_single_header_field(header: &str) -> Result<HttpHeader, HttpParse
 fn process_content_length(
     buf_reader: &mut BufReader<&TcpStream>,
     body_size_header: &HttpHeader,
-) -> Result<Option<ParsedRequestBody>, HttpParseError> {
+) -> Result<Option<ParsedRequestBody>, HttpParseError> { // Reads body using Content-Length header
     let length: usize = body_size_header
         .value
         .parse()
@@ -223,7 +223,7 @@ fn process_content_length(
 fn process_transfer_encoding(
     buf_reader: &mut BufReader<&TcpStream>,
     body_size_header: &HttpHeader,
-) -> Result<Option<ParsedRequestBody>, HttpParseError> {
+) -> Result<Option<ParsedRequestBody>, HttpParseError> { // Reads chunked transfer encoding per RFC 7230 section 4.1
     if !body_size_header.value.eq_ignore_ascii_case("chunked") {
         return Err(HttpParseError::InvalidRequestBody);
     }
@@ -311,7 +311,7 @@ fn process_trailer(
     }
 }
 
-pub fn parse_uri_path(path: &str) -> Result<Vec<String>, HttpParseError> {
+pub fn parse_uri_path(path: &str) -> Result<Vec<String>, HttpParseError> { // Parses URI path per RFC 3986 section 3.3
     is_valid_uri_path(path)?;
 
     Ok(path.split('/').skip(1).map(str::to_owned).collect())
@@ -376,7 +376,7 @@ pub fn is_valid_uri_path(path: &str) -> Result<(), HttpParseError> {
     Ok(())
 }
 
-pub fn parse_query_parameters(query: &str) -> Result<Vec<QueryParameter>, HttpParseError> {
+pub fn parse_query_parameters(query: &str) -> Result<Vec<QueryParameter>, HttpParseError> { // Parses query string per RFC 3986 section 3.4
     is_valid_uri_query(query)?;
 
     let mut result: Vec<QueryParameter> = Vec::new();

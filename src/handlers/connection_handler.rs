@@ -7,7 +7,7 @@ use crate::http::enums::HttpMethod;
 use crate::http::models::HttpRequest;
 use crate::http::request_parser::parse_request;
 
-pub fn handle_connection(stream: TcpStream) {
+pub fn handle_connection(stream: TcpStream) { // Routes incoming TCP connections to appropriate handlers
     let parsed_request: HttpRequest = parse_request(&stream).unwrap();
 
     if parsed_request.method == HttpMethod::HEAD && parsed_request.path.raw == "/" {

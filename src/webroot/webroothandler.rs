@@ -1,7 +1,7 @@
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
 
-pub fn serve_file(uri: &str) -> Result<Vec<u8>> {
+pub fn serve_file(uri: &str) -> Result<Vec<u8>> { // Serves static files from webroot with path traversal protection
     if uri.is_empty() {
         bail!("File path can't be empty");
     }

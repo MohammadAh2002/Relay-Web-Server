@@ -9,7 +9,7 @@ use rand::Rng;
 const INDEX_URI: &str = "static_files/main.html";
 const NOT_FOUND_URI: &str = "static_files/404.html";
 
-pub fn handel_static_file_request(path: &str, stream: &TcpStream, request: &HttpRequest) {
+pub fn handel_static_file_request(path: &str, stream: &TcpStream, request: &HttpRequest) { // Main handler for static file requests
     let file_uri = resolve_file_uri(path);
 
     let (status, uri, body) = match serve_file(&file_uri) {
@@ -67,7 +67,7 @@ pub fn insert_common_headers(response: &mut HttpResponse, supports_ranges: bool)
     }
 }
 
-pub fn handle_get_request(response: &mut HttpResponse, request: &HttpRequest, uri: &str, body: &[u8]) {
+pub fn handle_get_request(response: &mut HttpResponse, request: &HttpRequest, uri: &str, body: &[u8]) { // Handles GET requests with Range header support per RFC 7233
     let Some(range_header) = request
         .headers
         .iter()
@@ -111,7 +111,7 @@ pub fn build_single_range_response(
     uri: &str,
     body: &[u8],
     range: &ExtractedRange,
-) {
+) { // Builds 206 Partial Content response for single byte range per RFC 7233
     response.status = HttpStatus::PartialContent;
 
     insert_content_type(response, uri);
@@ -142,7 +142,7 @@ pub fn generate_boundary(body: &[u8]) -> String {
 
     }
 }
-pub fn build_multipart_range_response(response: &mut HttpResponse, uri: &str, body: &[u8], ranges: &[ExtractedRange]) {
+pub fn build_multipart_range_response(response: &mut HttpResponse, uri: &str, body: &[u8], ranges: &[ExtractedRange]) { // Builds multipart/byteranges response for multiple byte ranges per RFC 7233
     
     let boundary = generate_boundary(body);
 
@@ -245,7 +245,7 @@ pub fn content_type_for(uri: &str) -> &'static str {
     }
 }
 
-pub fn validate_and_parse_range_header(range_header: &str) -> Result<Vec<ByteRange>, RangeParseError> {
+pub fn validate_and_parse_range_header(range_header: &str) -> Result<Vec<ByteRange>, RangeParseError> { // Parses and validates Range header per RFC 7233 section 2.1
     let (unit, ranges) = range_header
         .trim()
         .split_once('=')
@@ -305,7 +305,7 @@ pub fn validate_and_parse_range_header(range_header: &str) -> Result<Vec<ByteRan
 
     Ok(parsed_ranges)
 }
-pub fn extract_ranges(body: &[u8], ranges: &[ByteRange],) -> Result<Vec<ExtractedRange>, RangeExtractionError> {
+pub fn extract_ranges(body: &[u8], ranges: &[ByteRange],) -> Result<Vec<ExtractedRange>, RangeExtractionError> { // Extracts byte ranges from body per RFC 7233 section 2.1
     let file_size = body.len() as u64;
     let mut extracted_ranges: Vec<ExtractedRange> = Vec::new();
 
