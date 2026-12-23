@@ -3,13 +3,16 @@ use crate::helpers::{
     get_header_value, has_header, headers, request,
 };
 use relay_web_server::handlers::static_files_handler::{
-    build_head_response, build_multipart_range_response, build_range_not_satisfiable_response,
-    build_single_range_response, content_type_for, extract_ranges, generate_boundary,
-    handel_static_file_request, handle_get_request, initialize_response,
-    insert_content_type, resolve_file_uri, send_full_body, validate_and_parse_range_header,
+    build_head_response, handel_static_file_request, handle_get_request, initialize_response,
+    resolve_file_uri, send_full_body,
 };
+use relay_web_server::http::content_type::{content_type_for, insert_content_type};
 use relay_web_server::http::enums::{HttpMethod, HttpStatus, RangeParseError};
 use relay_web_server::http::models::HttpResponse;
+use relay_web_server::http::range::{
+    build_multipart_range_response, build_range_not_satisfiable_response,
+    build_single_range_response, extract_ranges, generate_boundary, validate_and_parse_range_header,
+};
 use relay_web_server::http::response_builder::insert_common_headers;
 use std::collections::HashSet;
 
