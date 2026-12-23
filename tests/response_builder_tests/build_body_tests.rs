@@ -15,6 +15,7 @@ mod tests_build_body_function {
             HttpStatus::BadRequest,
             HttpStatus::NotFound,
             HttpStatus::InternalServerError,
+            HttpStatus::PartialContent,
         ] {
             let response = response(status, headers(&[]), Some(b"body".to_vec()));
             let result = response_builder::build_body(&response);

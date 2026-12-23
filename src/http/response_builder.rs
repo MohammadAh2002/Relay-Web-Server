@@ -112,6 +112,7 @@ pub fn build_body(response: &HttpResponse) -> Option<Result<&[u8], HttpError>> {
         HttpStatus::BadRequest,
         HttpStatus::NotFound,
         HttpStatus::InternalServerError,
+        HttpStatus::PartialContent,
     ];
 
     if body_allowed_list.contains(&response.status) {
