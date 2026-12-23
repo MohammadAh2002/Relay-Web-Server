@@ -1,21 +1,7 @@
 use std::sync::LazyLock;
 use std::{error::Error, net::TcpListener};
 
-mod builders;
-use builders::tcp_listener_builder;
-use builders::thread_pool_builder;
-
-mod handlers;
-use handlers::connection_handler;
-
-mod http;
-
-mod webroot;
-
-mod configs;
-use configs::configuration_manager;
-
-use crate::configuration_manager::ConfigurationManager;
+use relay_web_server::{TcpListenerBuilder, ThreadPool, handle_connection, ConfigurationManager};
 
 fn main() {
     println!("Starting Server...");
@@ -26,7 +12,7 @@ fn main() {
     });
 
     let listener: Result<TcpListener, Box<dyn Error>> =
-        tcp_listener_builder::TcpListenerBuilder::build(
+        TcpListenerBuilder::build(
             &SERVER_CONFIGS
                 .get_value("host")
                 .and_then(|value| value.as_str())
@@ -37,7 +23,7 @@ fn main() {
                 .unwrap(),
         );
 
-    let pool = thread_pool_builder::ThreadPool::new(
+    let pool = ThreadPool::new(
         SERVER_CONFIGS
             .get_value("threads_number")
             .and_then(|value| value.as_u64())
@@ -54,7 +40,7 @@ fn main() {
         stream.set_nodelay(true).unwrap();
 
         pool.execute(|| {
-            connection_handler::handle_connection(stream);
+            handle_connection(stream);
         });
     }
 }
