@@ -5,6 +5,8 @@ use relay_web_server::http::models::{
     ByteRange, ExtractedRange, HttpHeader, HttpRequest, HttpResponse, ParsedPath, ParsedRequestBody,
 };
 use std::collections::HashSet;
+use std::path::Path;
+use tempfile::NamedTempFile;
 
 pub fn header(key: &str, value: &str) -> HttpHeader {
     HttpHeader {
@@ -74,4 +76,21 @@ pub fn assert_response_headers(
     for header in expected_headers {
         assert!(has_header(response, header), "Expected header: {}", header);
     }
+}
+
+pub fn create_temp_static_file(content: &[u8]) -> (NamedTempFile, String) {
+    let static_files_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("src")
+        .join("webroot")
+        .join("static_files");
+
+    let file = NamedTempFile::new_in(&static_files_dir).unwrap();
+    std::fs::write(file.path(), content).unwrap();
+
+    let uri = format!(
+        "static_files/{}",
+        file.path().file_name().unwrap().to_string_lossy()
+    );
+
+    (file, uri)
 }

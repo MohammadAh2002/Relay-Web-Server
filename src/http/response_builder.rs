@@ -10,6 +10,11 @@ pub fn insert_common_headers(response: &mut HttpResponse) {
     });
 
     response.headers.insert(HttpHeader {
+        key: "Support-Caching".to_string(),
+        value: "true".to_string(),
+    });
+
+    response.headers.insert(HttpHeader {
         key: "Accept-Ranges".to_string(),
         value: "bytes".to_string(),
     });

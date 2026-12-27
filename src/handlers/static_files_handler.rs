@@ -5,6 +5,7 @@ use crate::http::models::{HttpHeader, HttpRequest, HttpResponse};
 use crate::http::response_builder::insert_common_headers;
 use crate::http::response_writer::write_response;
 use crate::webroot::webroothandler::serve_file;
+use crate::http::cache::handle_cache_request;
 
 use crate::http::range::{
     handle_range_request
@@ -62,6 +63,19 @@ pub fn initialize_response(status: HttpStatus) -> HttpResponse {
 
 pub fn handle_get_request(response: &mut HttpResponse, request: &HttpRequest, uri: &str, body: &[u8]) { // Handles GET requests with Range header support per RFC 7233
     
+    let cache_handled = handle_cache_request(response, request, uri, body);
+
+    if cache_handled {
+        return;
+    }
+
+    let range_handled = handle_range_request(response, request, uri, body);
+
+    if range_handled {
+        return;
+    }
+
+    send_full_body(response, uri, body);
 
 }
 pub fn build_head_response(response: &mut HttpResponse, uri: &str, body: &[u8]) {

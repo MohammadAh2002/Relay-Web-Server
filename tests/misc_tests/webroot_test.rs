@@ -1,4 +1,5 @@
-use relay_web_server::webroot::webroothandler::serve_file;
+use relay_web_server::webroot::webroothandler::{resolve_file_path, serve_file};
+use std::path::Path;
 
 #[cfg(test)]
 mod tests {
@@ -89,5 +90,48 @@ mod tests {
     fn leading_slash_is_relative_to_webroot() {
         assert!(serve_file("/static_files/404.html").is_ok());
         assert!(serve_file("/etc/passwd").is_err());
+    }
+
+    #[test]
+    fn resolve_file_path_returns_canonical_path_inside_webroot() {
+        let webroot = std::fs::canonicalize(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("src")
+                .join("webroot"),
+        )
+        .unwrap();
+
+        let path = resolve_file_path("static_files/main.html").unwrap();
+
+        assert!(path.is_absolute());
+        assert!(path.starts_with(&webroot));
+        assert!(path.ends_with("main.html"));
+        assert_eq!(
+            path,
+            std::fs::canonicalize(webroot.join("static_files/main.html")).unwrap()
+        );
+    }
+
+    #[test]
+    fn resolve_file_path_accepts_leading_slash() {
+        assert_eq!(
+            resolve_file_path("/static_files/404.html").unwrap(),
+            resolve_file_path("static_files/404.html").unwrap()
+        );
+    }
+
+    #[test]
+    fn resolve_file_path_rejects_invalid_uris() {
+        for uri in ["", "../main.html", "%2e%2e/main.html", "C:/Windows/win.ini"] {
+            assert!(
+                resolve_file_path(uri).is_err(),
+                "expected error for {uri}"
+            );
+        }
+    }
+
+    #[test]
+    fn resolve_file_path_missing_file_is_error() {
+        assert!(resolve_file_path("static_files/nope.xyz").is_err());
     }
 }

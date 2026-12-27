@@ -7,6 +7,7 @@ pub enum HttpStatus {
     InternalServerError,
     PartialContent,
     RangeNotSatisfiable,
+    NotModified,
     Default,
 }
 
@@ -20,6 +21,7 @@ impl HttpStatus {
             Self::InternalServerError => 500,
             Self::PartialContent => 206,
             Self::RangeNotSatisfiable => 416,
+            Self::NotModified => 304,
             Self::Default => 0,
         }
     }
@@ -33,6 +35,7 @@ impl HttpStatus {
             Self::InternalServerError => "Internal Server Error",
             Self::PartialContent => "Partial Content",
             Self::RangeNotSatisfiable => "Range Not Satisfiable",
+            Self::NotModified => "Not Modified",
             Self::Default => "Default",
         }
     }

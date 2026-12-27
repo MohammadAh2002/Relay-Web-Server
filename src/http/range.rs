@@ -6,6 +6,50 @@ use crate::http::content_type::{
     content_type_for,
 };
 
+
+pub fn handle_range_request(
+    response: &mut HttpResponse,
+    request: &HttpRequest,
+    uri: &str,
+    body: &[u8],
+) -> bool {
+    let Some(range_header) = request
+        .headers
+        .iter()
+        .find(|header| header.key.eq_ignore_ascii_case("range"))
+    else {
+        return false;
+    };
+
+    match validate_and_parse_range_header(&range_header.value) {
+        Ok(ranges) => match extract_ranges(body, &ranges) {
+            Ok(extracted_ranges) => {
+                if extracted_ranges.len() == 1 {
+                    let range = &extracted_ranges[0];
+                    build_single_range_response(response, uri, body, range);
+                } else {
+                    build_multipart_range_response(
+                        response,
+                        uri,
+                        body,
+                        &extracted_ranges,
+                    );
+                }
+
+                true
+            }
+
+            Err(RangeExtractionError::Unsatisfiable) => {
+                build_range_not_satisfiable_response(response, body);
+                true
+            }
+        },
+
+        Err(RangeParseError::InvalidSyntax)
+        | Err(RangeParseError::UnsupportedUnit) => false,
+    }
+}
+
 pub fn build_single_range_response(
     response: &mut HttpResponse,
     uri: &str,
@@ -84,49 +128,6 @@ pub fn build_multipart_range_response(response: &mut HttpResponse, uri: &str, bo
 
     response.body = Some(multipart_body);
 
-}
-
-pub fn handle_range_request(
-    response: &mut HttpResponse,
-    request: &HttpRequest,
-    uri: &str,
-    body: &[u8],
-) -> bool {
-    let Some(range_header) = request
-        .headers
-        .iter()
-        .find(|header| header.key.eq_ignore_ascii_case("range"))
-    else {
-        return false;
-    };
-
-    match validate_and_parse_range_header(&range_header.value) {
-        Ok(ranges) => match extract_ranges(body, &ranges) {
-            Ok(extracted_ranges) => {
-                if extracted_ranges.len() == 1 {
-                    let range = &extracted_ranges[0];
-                    build_single_range_response(response, uri, body, range);
-                } else {
-                    build_multipart_range_response(
-                        response,
-                        uri,
-                        body,
-                        &extracted_ranges,
-                    );
-                }
-
-                true
-            }
-
-            Err(RangeExtractionError::Unsatisfiable) => {
-                build_range_not_satisfiable_response(response, body);
-                true
-            }
-        },
-
-        Err(RangeParseError::InvalidSyntax)
-        | Err(RangeParseError::UnsupportedUnit) => false,
-    }
 }
 
 pub fn validate_and_parse_range_header(range_header: &str) -> Result<Vec<ByteRange>, RangeParseError> { // Parses and validates Range header per RFC 7233 section 2.1

@@ -38,4 +38,14 @@ mod tests_build_body_function {
         let result = response_builder::build_body(&response);
         assert!(result.is_none());
     }
+
+    #[test]
+    fn test_success_build_body_suppresses_body_for_statuses_without_body() {
+        // 304 and 416 must never carry a body, even if one was set on the response
+        for status in [HttpStatus::NotModified, HttpStatus::RangeNotSatisfiable] {
+            let response = response(status, headers(&[]), Some(b"body".to_vec()));
+            let result = response_builder::build_body(&response);
+            assert!(result.is_none());
+        }
+    }
 }

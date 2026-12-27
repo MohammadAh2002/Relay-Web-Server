@@ -535,9 +535,9 @@ mod tests_handle_get_request {
         let mut response = HttpResponse::new();
         response.status = HttpStatus::Ok;
         insert_common_headers(&mut response);
-        let request = request(HttpMethod::GET, "/staticfile/test.html", HashSet::new(), None);
+        let request = request(HttpMethod::GET, "/staticfile/main.html", HashSet::new(), None);
         let body = b"Hello, World!";
-        handle_get_request(&mut response, &request, "test.html", body);
+        handle_get_request(&mut response, &request, "static_files/main.html", body);
         assert_eq!(response.status, HttpStatus::Ok);
         assert_eq!(response.body, Some(body.to_vec()));
     }
@@ -548,9 +548,9 @@ mod tests_handle_get_request {
         response.status = HttpStatus::Ok;
         insert_common_headers(&mut response);
         let headers = headers(&[("Range", "bytes=0-4")]);
-        let request = request(HttpMethod::GET, "/staticfile/test.html", headers, None);
+        let request = request(HttpMethod::GET, "/staticfile/main.html", headers, None);
         let body = b"Hello, World!";
-        handle_get_request(&mut response, &request, "test.html", body);
+        handle_get_request(&mut response, &request, "static_files/main.html", body);
         assert_eq!(response.status, HttpStatus::PartialContent);
     }
 
@@ -560,9 +560,9 @@ mod tests_handle_get_request {
         response.status = HttpStatus::Ok;
         insert_common_headers(&mut response);
         let headers = headers(&[("Range", "bytes=invalid")]);
-        let request = request(HttpMethod::GET, "/staticfile/test.html", headers, None);
+        let request = request(HttpMethod::GET, "/staticfile/main.html", headers, None);
         let body = b"Hello, World!";
-        handle_get_request(&mut response, &request, "test.html", body);
+        handle_get_request(&mut response, &request, "static_files/main.html", body);
         assert_eq!(response.status, HttpStatus::Ok);
         assert_eq!(response.body, Some(body.to_vec()));
     }
