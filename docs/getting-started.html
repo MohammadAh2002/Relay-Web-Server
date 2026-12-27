@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Started — Relay Web Server Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <circle cx="5" cy="12" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="12" cy="6" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="12" cy="18" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="19" cy="12" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <path d="M6.8 10.9 10.2 7.4M6.8 13.1l3.4 3.5M13.8 7.4l3.4 3.5M13.8 16.6l3.4-3.5" stroke="var(--accent)" stroke-width="1.4"/>
+</svg></span>
+  <a class="name" href="index.html">Relay Web Server</a>
+  <span class="ver">v0.1.0</span>
+  <span class="spacer"></span>
+  <a class="gh" href="https://github.com/Ifaz2611/Relay-Web-Server" aria-label="GitHub repository"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+</svg></a>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="nav-label">Documentation</div>
+    <nav><a class="navlink" href="index.html">Overview</a><a class="navlink active" href="getting-started.html">Getting Started</a><a class="navlink" href="http.html">HTTP</a><a class="navlink" href="handlers.html">Handlers</a><a class="navlink" href="internals.html">Internals</a><a class="navlink" href="security.html">Security &amp; Development</a></nav>
+  </aside>
+  <main class="content">
+    <article>
+      <h1>Getting Started</h1>
+      <p class="lede">Educational HTTP/1.1 server in Rust — no web framework, just the standard library.</p>
+      <h2 id="technology-stack">Technology Stack</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Technology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td>Rust 2024 edition</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td><code>std::net::TcpListener</code> and <code>std::net::TcpStream</code></td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>Custom <code>ThreadPool</code>, <code>Arc</code>, <code>Mutex</code>, and <code>mpsc</code> channel</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>JSON loaded with <code>serde_json</code></td>
+</tr>
+<tr>
+<td>Static file access</td>
+<td>Standard filesystem APIs</td>
+</tr>
+<tr>
+<td>Error handling</td>
+<td><code>anyhow</code>, <code>thiserror</code>, and Rust <code>Result</code> types</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>Rust integration tests and <code>tempfile</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Dependencies are declared in <code>Cargo.toml</code>.</p>
+<ul>
+<li><code>serde_json</code> loads and parses configuration JSON.</li>
+<li><code>lazy_static</code> is declared but is no longer imported by application modules.</li>
+<li><code>thiserror</code> provides typed error support, while <code>anyhow</code> supports contextual application errors.</li>
+<li><code>rand</code> generates random boundaries for multipart range bodies.</li>
+<li><code>tempfile</code> creates temporary directories and files in tests.</li>
+</ul>
+<h2 id="repository-layout">Repository Layout</h2>
+<pre><code class="language-text">Relay-Web-Server/
+├── src/
+│   ├── main.rs                         # Program entry point
+│   ├── lib.rs                          # Public module exports
+│   ├── builders/
+│   │   ├── tcp_listener_builder.rs     # TCP listener construction
+│   │   └── thread_pool_builder.rs     # Worker thread pool
+│   ├── configs/
+│   │   ├── configuration_manager.rs    # JSON configuration loader
+│   │   └── DefaultConfigsFile.json     # Default server settings
+│   ├── handlers/
+│   │   ├── connection_handler.rs       # Request routing
+│   │   ├── echo_handler.rs             # Echoes request headers/body
+│   │   ├── root_head_handler.rs        # HEAD / handling
+│   │   └── static_files_handler.rs     # Static file responses
+│   ├── http/
+│   │   ├── request_parser.rs           # HTTP request parsing
+│   │   ├── response_builder.rs         # HTTP status/header/body assembly
+│   │   ├── response_writer.rs          # Writes encoded bytes to a stream
+│   │   ├── range.rs                    # Byte range parsing and response helpers
+│   │   ├── content_type.rs             # Extension-to-MIME-type mapping
+│   │   ├── models/                     # Request, response, header, and range types
+│   │   └── enums/                      # Methods, statuses, and parse errors
+│   └── webroot/
+│       ├── webroothandler.rs           # Safe filesystem lookup
+│       └── static_files/
+│           ├── main.html               # Main page
+│           └── 404.html                # Missing-file page
+├── tests/
+│   ├── handlers_tests/                 # Handler and routing tests
+│   ├── http_parser_tests/              # Request parsing tests
+│   ├── misc_tests/                     # Config, listener, thread pool, webroot tests
+│   └── response_builder_tests/         # Response construction tests
+├── assets/relay-web-server.png
+├── Cargo.toml
+├── Cargo.lock
+└── README.md
+</code></pre>
+<h2 id="startup-and-runtime-flow">Startup and Runtime Flow</h2>
+<p><code>src/main.rs</code> is the executable entry point.</p>
+<ol>
+<li>A static <code>LazyLock&lt;ConfigurationManager&gt;</code> loads <code>src/configs/DefaultConfigsFile.json</code>.</li>
+<li><code>TcpListenerBuilder::build</code> validates and binds the configured IPv4 host and port.</li>
+<li><code>ThreadPool::new</code> creates the configured number of worker threads.</li>
+<li>The process enters <code>TcpListener::incoming()</code> and accepts connections.</li>
+<li>TCP Nagle buffering is disabled with <code>TcpStream::set_nodelay(true)</code>.</li>
+<li>Each stream is sent as a job to the thread pool.</li>
+<li><code>handle_connection</code> parses and routes the request.</li>
+</ol>
+<p>The worker pool uses one bounded <code>mpsc</code> channel shared through <code>Arc&lt;Mutex&lt;Receiver&lt;Job&gt;&gt;&gt;</code>. Jobs are boxed <code>FnOnce</code> closures that are <code>Send + 'static</code>. On shutdown, dropping the pool closes the sender and joins every worker.</p>
+<h2 id="configuration">Configuration</h2>
+<p>The default configuration is:</p>
+<pre><code class="language-json">{
+  &quot;host&quot;: &quot;127.0.0.1&quot;,
+  &quot;port&quot;: &quot;9999&quot;,
+  &quot;threads_number&quot;: 5
+}
+</code></pre>
+<p>Supported keys are exactly:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>host</code></td>
+<td>String</td>
+<td>IPv4 address only</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td>String or JSON number</td>
+<td>Bound to a TCP port; <code>0</code> means the OS chooses a port</td>
+</tr>
+<tr>
+<td><code>threads_number</code></td>
+<td>Positive JSON integer</td>
+<td>Number of worker threads</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ConfigurationManager</code> removes unknown keys and applies defaults for missing keys:</p>
+<ul>
+<li>Host: <code>127.0.0.1</code></li>
+<li>Port: <code>0</code></li>
+<li>Threads: available CPU parallelism, or 5 if that value cannot be determined</li>
+</ul>
+<p>The listener validates the host as an IPv4 address and restricts configured ports to <code>1024–65535</code>, while also accepting port <code>0</code>.</p>
+<p>To change settings, edit <code>src/configs/DefaultConfigsFile.json</code> or construct <code>ConfigurationManager</code> with another JSON path in code.</p>
+<h2 id="build-and-run">Build and Run</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Rust and Cargo supporting edition 2024</li>
+<li>A Windows-compatible Rust linker/toolchain, or another supported Rust host toolchain</li>
+</ul>
+<h3 id="run">Run</h3>
+<pre><code class="language-bash">cargo run
+</code></pre>
+<p>The default server listens on:</p>
+<pre><code class="language-text">127.0.0.1:9999
+</code></pre>
+<p>Example requests:</p>
+<pre><code class="language-bash"># Main page
+curl http://127.0.0.1:9999/
+
+# Root HEAD request
+curl -I http://127.0.0.1:9999/
+
+# Echo endpoint
+curl -X GET -H &quot;X-Test: relay&quot; --data &quot;hello&quot; http://127.0.0.1:9999/echo
+
+# Static file
+curl http://127.0.0.1:9999/staticfile/main.html
+
+# Missing static file
+curl -i http://127.0.0.1:9999/staticfile/does-not-exist.html
+</code></pre>
+<p>Build artifacts are produced under <code>target/</code>.</p>
+      
+      <nav class="pager"><a class="" href="index.html"><span class="dir">Previous</span><div class="pg-title">Overview</div></a><a class="next" href="http.html"><span class="dir">Next</span><div class="pg-title">HTTP</div></a></nav>
+    </article>
+  </main>
+  <aside class="toc"><div class="toc-label">On this page</div><nav><a class="" href="#technology-stack">Technology Stack</a><a class="" href="#repository-layout">Repository Layout</a><a class="" href="#startup-and-runtime-flow">Startup and Runtime Flow</a><a class="" href="#configuration">Configuration</a><a class="" href="#build-and-run">Build and Run</a><a class="lvl-3" href="#prerequisites">Prerequisites</a><a class="lvl-3" href="#run">Run</a></nav></aside>
+</div>
+</body>
+</html>

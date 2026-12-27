@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security &amp; Development — Relay Web Server Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <circle cx="5" cy="12" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="12" cy="6" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="12" cy="18" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="19" cy="12" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <path d="M6.8 10.9 10.2 7.4M6.8 13.1l3.4 3.5M13.8 7.4l3.4 3.5M13.8 16.6l3.4-3.5" stroke="var(--accent)" stroke-width="1.4"/>
+</svg></span>
+  <a class="name" href="index.html">Relay Web Server</a>
+  <span class="ver">v0.1.0</span>
+  <span class="spacer"></span>
+  <a class="gh" href="https://github.com/Ifaz2611/Relay-Web-Server" aria-label="GitHub repository"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+</svg></a>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="nav-label">Documentation</div>
+    <nav><a class="navlink" href="index.html">Overview</a><a class="navlink" href="getting-started.html">Getting Started</a><a class="navlink" href="http.html">HTTP</a><a class="navlink" href="handlers.html">Handlers</a><a class="navlink" href="internals.html">Internals</a><a class="navlink active" href="security.html">Security &amp; Development</a></nav>
+  </aside>
+  <main class="content">
+    <article>
+      <h1>Security &amp; Development</h1>
+      <p class="lede">Educational HTTP/1.1 server in Rust — no web framework, just the standard library.</p>
+      <h2 id="security-and-production-considerations">Security and Production Considerations</h2>
+<p>The server includes basic static-path traversal protection, but it is not production-hardened.</p>
+<p>Relevant gaps include:</p>
+<ul>
+<li>No TLS or HTTPS support.</li>
+<li>No authentication or authorization.</li>
+<li>No general malformed-request HTTP error response.</li>
+<li>No persistent data store or dynamic application API.</li>
+<li>No virtual-host, reverse-proxy, compression, or caching subsystem.</li>
+<li>No graceful shutdown signal handling.</li>
+<li>Limited HTTP method routing.</li>
+<li>Echo response behavior can expose caller-supplied headers and body.</li>
+<li>Range support is implemented below the static-file handler but not integrated.</li>
+<li>Worker-thread queue send failures would unwrap and panic.</li>
+<li><code>incoming()</code> stream errors are unwrapped rather than logged and skipped.</li>
+<li>No request-size or timeout limits are configured.</li>
+<li>No cache headers or conditional request support.</li>
+<li>No keep-alive connection pool or persistent-connections implementation.</li>
+</ul>
+<h2 id="known-documentation-and-repository-notes">Known Documentation and Repository Notes</h2>
+<ul>
+<li>The README claims range request support, but range handling is not connected to the static-file GET path in the current source.</li>
+<li>A <code>LICENSE</code> file exists and declares MIT licensing.</li>
+<li><code>.github/workflows/docs.yml</code> regenerates the <code>docs/</code> site on pushes; no build or test CI exists yet.</li>
+<li>The root image asset is a README screenshot and is not a runtime asset.</li>
+<li>The <code>target/</code> directory contains local build products and should not be documented as source code.</li>
+<li><code>lazy_static</code> appears in dependencies but no application source currently uses it.</li>
+</ul>
+<h2 id="development-guidance">Development Guidance</h2>
+<p>The cleanest extension points are:</p>
+<ul>
+<li>Add parsed <code>Range</code> handling to <code>StaticFilesHandler::handle_get_request</code>.</li>
+<li>Replace <code>unwrap()</code> calls in connection and startup flows with explicit HTTP/stream error handling.</li>
+<li>Add a centralized route table or handler trait.</li>
+<li>Add <code>Connection: close</code> behavior or HTTP keep-alive support.</li>
+<li>Enforce request size and idle-time limits.</li>
+<li>Add integration tests for malformed connections and range responses.</li>
+<li>Add a build-and-test CI workflow for the supported toolchains.</li>
+</ul>
+      
+      <nav class="pager"><a class="" href="internals.html"><span class="dir">Previous</span><div class="pg-title">Internals</div></a></nav>
+    </article>
+  </main>
+  <aside class="toc"><div class="toc-label">On this page</div><nav><a class="" href="#security-and-production-considerations">Security and Production Considerations</a><a class="" href="#known-documentation-and-repository-notes">Known Documentation and Repository Notes</a><a class="" href="#development-guidance">Development Guidance</a></nav></aside>
+</div>
+</body>
+</html>

@@ -1,2 +1,8 @@
 # Added by cargo
 /target
+
+/PROJECT_DOCUMENTATION.md
+
+# Python cache files
+__pycache__/
+*.py[cod]

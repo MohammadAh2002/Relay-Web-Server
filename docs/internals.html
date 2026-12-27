@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internals — Relay Web Server Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <circle cx="5" cy="12" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="12" cy="6" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="12" cy="18" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="19" cy="12" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <path d="M6.8 10.9 10.2 7.4M6.8 13.1l3.4 3.5M13.8 7.4l3.4 3.5M13.8 16.6l3.4-3.5" stroke="var(--accent)" stroke-width="1.4"/>
+</svg></span>
+  <a class="name" href="index.html">Relay Web Server</a>
+  <span class="ver">v0.1.0</span>
+  <span class="spacer"></span>
+  <a class="gh" href="https://github.com/Ifaz2611/Relay-Web-Server" aria-label="GitHub repository"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+</svg></a>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="nav-label">Documentation</div>
+    <nav><a class="navlink" href="index.html">Overview</a><a class="navlink" href="getting-started.html">Getting Started</a><a class="navlink" href="http.html">HTTP</a><a class="navlink" href="handlers.html">Handlers</a><a class="navlink active" href="internals.html">Internals</a><a class="navlink" href="security.html">Security &amp; Development</a></nav>
+  </aside>
+  <main class="content">
+    <article>
+      <h1>Internals</h1>
+      <p class="lede">Educational HTTP/1.1 server in Rust — no web framework, just the standard library.</p>
+      <h2 id="core-types">Core Types</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HttpRequest</code></td>
+<td>Parsed method, path, query parameters, version, headers, and body</td>
+</tr>
+<tr>
+<td><code>ParsedPath</code></td>
+<td>Raw path, path segments, and trailing-slash state</td>
+</tr>
+<tr>
+<td><code>ParsedRequestBody</code></td>
+<td>Optional body bytes and optional trailers</td>
+</tr>
+<tr>
+<td><code>QueryParameter</code></td>
+<td>Query key/value pair</td>
+</tr>
+<tr>
+<td><code>HttpResponse</code></td>
+<td>Status, headers, and optional body</td>
+</tr>
+<tr>
+<td><code>HttpHeader</code></td>
+<td>Header key and value</td>
+</tr>
+<tr>
+<td><code>HttpError</code></td>
+<td>HTTP error status and contextual message</td>
+</tr>
+<tr>
+<td><code>ByteRange</code></td>
+<td>Optional start and optional end of a range</td>
+</tr>
+<tr>
+<td><code>ExtractedRange</code></td>
+<td>Resolved start/end and extracted bytes</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="error-handling">Error Handling</h2>
+<p>HTTP parse errors include:</p>
+<ul>
+<li>Invalid request line</li>
+<li>Invalid request method</li>
+<li>Invalid HTTP version</li>
+<li>Invalid path or query</li>
+<li>Invalid header</li>
+<li>Invalid body</li>
+<li>Conflicting <code>Content-Length</code> and <code>Transfer-Encoding</code></li>
+<li>Invalid trailer field</li>
+</ul>
+<p>The connection handler currently unwraps <code>parse_request(...)</code>. Parsing or stream errors can therefore panic the worker job rather than emitting a structured HTTP <code>400</code> response.</p>
+<p>File lookup failures are converted into the configured <code>404.html</code> response when serving static files. Listener binding and configuration loading failures use startup panics in <code>main</code>.</p>
+<h2 id="test-suite">Test Suite</h2>
+<p>The test suite mirrors the source modules:</p>
+<ul>
+<li><code>handlers_tests</code>: connection routing, echo, root HEAD, and static-file handlers</li>
+<li><code>http_parser_tests</code>: request lines, headers, bodies, chunking, paths, query strings, and parse errors</li>
+<li><code>misc_tests</code>: configuration, listener construction, thread pool, and webroot path safety</li>
+<li><code>response_builder_tests</code>: status lines, headers, bodies, and response writing</li>
+</ul>
+<p>Run tests with:</p>
+<pre><code class="language-bash">cargo test
+</code></pre>
+<p>The suite could not be completed in the current Windows environment because <code>dlltool.exe</code> under <code>C:\MinGW\bin</code> could not create valid import libraries for <code>bcryptprimitives.dll</code>, <code>kernel32.dll</code>, and <code>getrandom</code> dependencies. This is a local toolchain/linker issue, not a reported Rust test failure.</p>
+      
+      <nav class="pager"><a class="" href="handlers.html"><span class="dir">Previous</span><div class="pg-title">Handlers</div></a><a class="next" href="security.html"><span class="dir">Next</span><div class="pg-title">Security &amp; Development</div></a></nav>
+    </article>
+  </main>
+  <aside class="toc"><div class="toc-label">On this page</div><nav><a class="" href="#core-types">Core Types</a><a class="" href="#error-handling">Error Handling</a><a class="" href="#test-suite">Test Suite</a></nav></aside>
+</div>
+</body>
+</html>

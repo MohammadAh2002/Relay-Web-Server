@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay Web Server Docs</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <circle cx="5" cy="12" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="12" cy="6" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="12" cy="18" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <circle cx="19" cy="12" r="2.2" stroke="var(--accent)" stroke-width="1.6"/>
+  <path d="M6.8 10.9 10.2 7.4M6.8 13.1l3.4 3.5M13.8 7.4l3.4 3.5M13.8 16.6l3.4-3.5" stroke="var(--accent)" stroke-width="1.4"/>
+</svg></span>
+  <a class="name" href="index.html">Relay Web Server</a>
+  <span class="ver">v0.1.0</span>
+  <span class="spacer"></span>
+  <a class="gh" href="https://github.com/MohammadAh2002/Relay-Web-Server" aria-label="GitHub repository"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+</svg></a>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="nav-label">Documentation</div>
+    <nav><a class="navlink active" href="index.html">Overview</a><a class="navlink" href="getting-started.html">Getting Started</a><a class="navlink" href="http.html">HTTP</a><a class="navlink" href="handlers.html">Handlers</a><a class="navlink" href="internals.html">Internals</a><a class="navlink" href="security.html">Security &amp; Development</a></nav>
+  </aside>
+  <main class="content">
+    <article>
+      <h1>Overview</h1>
+      <p class="lede">A small, educational HTTP/1.1 server written in Rust. No web framework — just the standard library, a custom thread pool, and a hand-rolled HTTP parser.</p>
+      <p>Relay Web Server is a small, educational HTTP/1.1 server written in Rust. It uses the Rust standard library for TCP networking and thread management rather than a web framework.</p>
+<p>The project demonstrates the complete server request lifecycle:</p>
+<ol>
+<li>Start a TCP listener on an IPv4 host and port.</li>
+<li>Accept client connections.</li>
+<li>Dispatch each connection to a worker in a custom thread pool.</li>
+<li>Parse the raw HTTP request line, headers, query parameters, and optional body.</li>
+<li>Route the request to a handler.</li>
+<li>Build and write an HTTP/1.1 response over the TCP stream.</li>
+</ol>
+<p>The implementation is intended primarily for learning networking, HTTP parsing, static file delivery, and Rust concurrency. It is not a drop-in replacement for a production web server.</p>
+      <section class="directory"><h2>Documentation</h2><p class="dir-sub">Five guides covering the whole server, from first run to internals.</p><div class="dir-list"><a class="dir-item" href="getting-started.html"><span class="dir-title">Getting Started</span><span class="dir-desc">Tech stack, repository layout, configuration, startup flow, and how to build and run the server.</span><svg class="dir-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="dir-item" href="http.html"><span class="dir-title">HTTP</span><span class="dir-desc">Request parsing, response construction, and byte-range support.</span><svg class="dir-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="dir-item" href="handlers.html"><span class="dir-title">Handlers</span><span class="dir-desc">Routing table, static file serving and path traversal protection, and the echo endpoint.</span><svg class="dir-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="dir-item" href="internals.html"><span class="dir-title">Internals</span><span class="dir-desc">Core types, error handling, and the test suite.</span><svg class="dir-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="dir-item" href="security.html"><span class="dir-title">Security &amp; Development</span><span class="dir-desc">Security considerations, known gaps, and where to extend the code.</span><svg class="dir-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div></section>
+      <nav class="pager"><a class="next" href="getting-started.html"><span class="dir">Next</span><div class="pg-title">Getting Started</div></a></nav>
+    </article>
+  </main>
+  
+</div>
+</body>
+</html>
