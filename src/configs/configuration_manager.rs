@@ -7,7 +7,8 @@ pub struct ConfigurationManager {
 }
 
 impl ConfigurationManager {
-    pub fn new(config_file: Option<&str>) -> Result<Self, Box<dyn Error>> { // Loads server configuration from JSON file
+    pub fn new(config_file: Option<&str>) -> Result<Self, Box<dyn Error>> {
+        // Loads server configuration from JSON file
         let file: &str = config_file.unwrap_or("src/configs/DefaultConfigsFile.json");
 
         println!("Loading Server Configurations...");
@@ -26,7 +27,8 @@ impl ConfigurationManager {
         Ok(instance)
     }
 
-    pub fn apply_configurations_defaults(&mut self) { // Sets default values for missing config keys
+    pub fn apply_configurations_defaults(&mut self) {
+        // Sets default values for missing config keys
         self.configurations
             .entry("host".to_string())
             .or_insert(serde_json::json!("127.0.0.1"));
@@ -44,7 +46,8 @@ impl ConfigurationManager {
         self.configurations.get(key)
     }
 
-    pub fn clean_configurations(&mut self) { // Removes invalid configuration keys
+    pub fn clean_configurations(&mut self) {
+        // Removes invalid configuration keys
         let allowed_configs = ["host", "port", "threads_number"];
 
         let invalid_keys: Vec<String> = self
@@ -59,7 +62,8 @@ impl ConfigurationManager {
         }
     }
 
-    pub fn get_default_threads_number() -> usize { // Returns number of CPU cores or 5 as fallback
+    pub fn get_default_threads_number() -> usize {
+        // Returns number of CPU cores or 5 as fallback
         std::thread::available_parallelism()
             .map(|n| n.get())
             .unwrap_or(5)

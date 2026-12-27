@@ -52,7 +52,11 @@ pub fn has_header(response: &HttpResponse, header_name: &str) -> bool {
 }
 
 pub fn get_header_value(response: &HttpResponse, header_name: &str) -> Option<String> {
-    response.headers.iter().find(|h| h.key == header_name).map(|h| h.value.clone())
+    response
+        .headers
+        .iter()
+        .find(|h| h.key == header_name)
+        .map(|h| h.value.clone())
 }
 
 pub fn create_byte_range(start: Option<u64>, end: Option<u64>) -> ByteRange {

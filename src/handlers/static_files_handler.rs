@@ -1,24 +1,21 @@
 use std::net::TcpStream;
 
+use crate::http::cache::handle_cache_request;
 use crate::http::enums::{HttpMethod, HttpStatus};
 use crate::http::models::{HttpHeader, HttpRequest, HttpResponse};
 use crate::http::response_builder::insert_common_headers;
 use crate::http::response_writer::write_response;
 use crate::webroot::webroothandler::serve_file;
-use crate::http::cache::handle_cache_request;
 
-use crate::http::range::{
-    handle_range_request
-};
+use crate::http::range::handle_range_request;
 
-use crate::http::content_type::{
-    insert_content_type
-};
+use crate::http::content_type::insert_content_type;
 
 const INDEX_URI: &str = "static_files/main.html";
 const NOT_FOUND_URI: &str = "static_files/404.html";
 
-pub fn handel_static_file_request(path: &str, stream: &TcpStream, request: &HttpRequest) { // Main handler for static file requests
+pub fn handel_static_file_request(path: &str, stream: &TcpStream, request: &HttpRequest) {
+    // Main handler for static file requests
     let file_uri = resolve_file_uri(path);
 
     let (status, uri, body) = match serve_file(&file_uri) {
@@ -61,8 +58,14 @@ pub fn initialize_response(status: HttpStatus) -> HttpResponse {
     response
 }
 
-pub fn handle_get_request(response: &mut HttpResponse, request: &HttpRequest, uri: &str, body: &[u8]) { // Handles GET requests with Range header support per RFC 7233
-    
+pub fn handle_get_request(
+    response: &mut HttpResponse,
+    request: &HttpRequest,
+    uri: &str,
+    body: &[u8],
+) {
+    // Handles GET requests with Range header support per RFC 7233
+
     let cache_handled = handle_cache_request(response, request, uri, body);
 
     if cache_handled {
@@ -76,7 +79,6 @@ pub fn handle_get_request(response: &mut HttpResponse, request: &HttpRequest, ur
     }
 
     send_full_body(response, uri, body);
-
 }
 pub fn build_head_response(response: &mut HttpResponse, uri: &str, body: &[u8]) {
     insert_content_type(response, uri);

@@ -49,7 +49,7 @@ impl HttpParseError {
             | Self::InvalidRequestLine
             | Self::InvalidRequestBody
             | Self::ConflictingBodyHeaders
-            | Self::FailToParse 
+            | Self::FailToParse
             | Self::InvalidQueryParameter
             | Self::InvalidQuery
             | Self::InvalidPath => HttpStatus::BadRequest,

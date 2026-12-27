@@ -1,7 +1,7 @@
 use std::sync::LazyLock;
 use std::{error::Error, net::TcpListener};
 
-use relay_web_server::{TcpListenerBuilder, ThreadPool, handle_connection, ConfigurationManager};
+use relay_web_server::{ConfigurationManager, TcpListenerBuilder, ThreadPool, handle_connection};
 
 fn main() {
     println!("Starting Server...");
@@ -11,17 +11,16 @@ fn main() {
             .unwrap_or_else(|error| panic!("Failed to load configuration: {error}"))
     });
 
-    let listener: Result<TcpListener, Box<dyn Error>> =
-        TcpListenerBuilder::build(
-            &SERVER_CONFIGS
-                .get_value("host")
-                .and_then(|value| value.as_str())
-                .unwrap(),
-            &SERVER_CONFIGS
-                .get_value("port")
-                .and_then(|value| value.as_str())
-                .unwrap(),
-        );
+    let listener: Result<TcpListener, Box<dyn Error>> = TcpListenerBuilder::build(
+        &SERVER_CONFIGS
+            .get_value("host")
+            .and_then(|value| value.as_str())
+            .unwrap(),
+        &SERVER_CONFIGS
+            .get_value("port")
+            .and_then(|value| value.as_str())
+            .unwrap(),
+    );
 
     let pool = ThreadPool::new(
         SERVER_CONFIGS

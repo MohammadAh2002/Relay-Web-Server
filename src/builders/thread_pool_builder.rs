@@ -18,7 +18,8 @@ impl ThreadPool {
     /// # Panics
     ///
     /// The `new` function will panic if the size is zero.
-    pub fn new(size: usize) -> ThreadPool { // Creates thread pool with specified number of worker threads
+    pub fn new(size: usize) -> ThreadPool {
+        // Creates thread pool with specified number of worker threads
         assert!(size > 0, "Thread pool size must be greater than zero");
 
         println!("Defining SERVER Threads...");
@@ -41,7 +42,8 @@ impl ThreadPool {
         }
     }
 
-    pub fn execute<F>(&self, f: F) // Submits job to thread pool for execution
+    pub fn execute<F>(&self, f: F)
+    // Submits job to thread pool for execution
     where
         F: FnOnce() + Send + 'static,
     {
@@ -74,7 +76,8 @@ struct Worker {
 }
 
 impl Worker {
-    fn new(id: usize, receiver: Arc<Mutex<mpsc::Receiver<Job>>>) -> Worker { // Creates worker thread that listens for jobs
+    fn new(id: usize, receiver: Arc<Mutex<mpsc::Receiver<Job>>>) -> Worker {
+        // Creates worker thread that listens for jobs
         let thread = thread::spawn(move || {
             loop {
                 let message = receiver.lock().unwrap().recv();

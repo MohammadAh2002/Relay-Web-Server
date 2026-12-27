@@ -1,11 +1,7 @@
-use rand::Rng;
-use crate::http::enums::{RangeExtractionError, RangeParseError, HttpStatus};
+use crate::http::content_type::{content_type_for, insert_content_type};
+use crate::http::enums::{HttpStatus, RangeExtractionError, RangeParseError};
 use crate::http::models::{ByteRange, ExtractedRange, HttpHeader, HttpRequest, HttpResponse};
-use crate::http::content_type::{
-    insert_content_type,
-    content_type_for,
-};
-
+use rand::Rng;
 
 pub fn handle_range_request(
     response: &mut HttpResponse,
@@ -28,12 +24,7 @@ pub fn handle_range_request(
                     let range = &extracted_ranges[0];
                     build_single_range_response(response, uri, body, range);
                 } else {
-                    build_multipart_range_response(
-                        response,
-                        uri,
-                        body,
-                        &extracted_ranges,
-                    );
+                    build_multipart_range_response(response, uri, body, &extracted_ranges);
                 }
 
                 true
@@ -45,8 +36,7 @@ pub fn handle_range_request(
             }
         },
 
-        Err(RangeParseError::InvalidSyntax)
-        | Err(RangeParseError::UnsupportedUnit) => false,
+        Err(RangeParseError::InvalidSyntax) | Err(RangeParseError::UnsupportedUnit) => false,
     }
 }
 
@@ -55,7 +45,8 @@ pub fn build_single_range_response(
     uri: &str,
     body: &[u8],
     range: &ExtractedRange,
-) { // Builds 206 Partial Content response for single byte range per RFC 7233
+) {
+    // Builds 206 Partial Content response for single byte range per RFC 7233
     response.status = HttpStatus::PartialContent;
 
     insert_content_type(response, uri);
@@ -75,21 +66,27 @@ pub fn build_single_range_response(
 
 pub fn generate_boundary(body: &[u8]) -> String {
     loop {
-
         let random_number = rand::rng().random::<u64>();
         let boundary = format!("relay_boundary_{random_number}");
 
-        let boundary_exists = body.windows(boundary.len()).any(|window| window == boundary.as_bytes());
+        let boundary_exists = body
+            .windows(boundary.len())
+            .any(|window| window == boundary.as_bytes());
 
         if !boundary_exists {
             return boundary;
         }
-
     }
 }
 
-pub fn build_multipart_range_response(response: &mut HttpResponse, uri: &str, body: &[u8], ranges: &[ExtractedRange]) { // Builds multipart/byteranges response for multiple byte ranges per RFC 7233
-    
+pub fn build_multipart_range_response(
+    response: &mut HttpResponse,
+    uri: &str,
+    body: &[u8],
+    ranges: &[ExtractedRange],
+) {
+    // Builds multipart/byteranges response for multiple byte ranges per RFC 7233
+
     let boundary = generate_boundary(body);
 
     let content_type = content_type_for(uri);
@@ -97,7 +94,6 @@ pub fn build_multipart_range_response(response: &mut HttpResponse, uri: &str, bo
     let mut multipart_body = Vec::new();
 
     for range in ranges {
-        
         let part_headers = format!(
             "--{boundary}\r\n\
              Content-Type: {content_type}\r\n\
@@ -127,10 +123,12 @@ pub fn build_multipart_range_response(response: &mut HttpResponse, uri: &str, bo
     });
 
     response.body = Some(multipart_body);
-
 }
 
-pub fn validate_and_parse_range_header(range_header: &str) -> Result<Vec<ByteRange>, RangeParseError> { // Parses and validates Range header per RFC 7233 section 2.1
+pub fn validate_and_parse_range_header(
+    range_header: &str,
+) -> Result<Vec<ByteRange>, RangeParseError> {
+    // Parses and validates Range header per RFC 7233 section 2.1
     let (unit, ranges) = range_header
         .trim()
         .split_once('=')
@@ -192,7 +190,6 @@ pub fn validate_and_parse_range_header(range_header: &str) -> Result<Vec<ByteRan
 }
 
 pub fn build_range_not_satisfiable_response(response: &mut HttpResponse, body: &[u8]) {
-    
     response.status = HttpStatus::RangeNotSatisfiable;
 
     response.headers.insert(HttpHeader {
@@ -206,10 +203,13 @@ pub fn build_range_not_satisfiable_response(response: &mut HttpResponse, body: &
     });
 
     response.body = None;
-
 }
 
-pub fn extract_ranges(body: &[u8], ranges: &[ByteRange],) -> Result<Vec<ExtractedRange>, RangeExtractionError> { // Extracts byte ranges from body per RFC 7233 section 2.1
+pub fn extract_ranges(
+    body: &[u8],
+    ranges: &[ByteRange],
+) -> Result<Vec<ExtractedRange>, RangeExtractionError> {
+    // Extracts byte ranges from body per RFC 7233 section 2.1
     let file_size = body.len() as u64;
     let mut extracted_ranges: Vec<ExtractedRange> = Vec::new();
 

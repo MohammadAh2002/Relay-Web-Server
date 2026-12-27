@@ -11,7 +11,12 @@ use std::time::SystemTime;
 static ETAG_CACHE: LazyLock<RwLock<HashMap<PathBuf, CachedEtag>>> =
     LazyLock::new(|| RwLock::new(HashMap::new()));
 
-pub fn handle_cache_request(response: &mut HttpResponse, request: &HttpRequest, uri: &str, body: &[u8]) -> bool {
+pub fn handle_cache_request(
+    response: &mut HttpResponse,
+    request: &HttpRequest,
+    uri: &str,
+    body: &[u8],
+) -> bool {
     let path = match resolve_file_path(uri) {
         Ok(path) => path,
         Err(_) => {
@@ -20,9 +25,11 @@ pub fn handle_cache_request(response: &mut HttpResponse, request: &HttpRequest, 
         }
     };
 
-    let (modified_time, file_size) = match std::fs::metadata(&path)
-        .and_then(|metadata| metadata.modified().map(|modified| (modified, metadata.len())))
-    {
+    let (modified_time, file_size) = match std::fs::metadata(&path).and_then(|metadata| {
+        metadata
+            .modified()
+            .map(|modified| (modified, metadata.len()))
+    }) {
         Ok(values) => values,
         Err(_) => {
             build_cache_error_response(response);
@@ -115,14 +122,17 @@ pub fn if_none_match_matches(header_value: &str, current_etag: &str) -> bool {
 
     etag == current_etag
 }
-
 fn generate_etag(body: &[u8]) -> String {
     let hash = Sha256::digest(body);
 
     format!("\"{:x}\"", hash)
 }
-
-fn get_or_create_etag(path: &Path, modified_time: SystemTime, file_size: u64, body: &[u8],) -> String {
+fn get_or_create_etag(
+    path: &Path,
+    modified_time: SystemTime,
+    file_size: u64,
+    body: &[u8],
+) -> String {
     {
         let cache = ETAG_CACHE.read().unwrap_or_else(|e| e.into_inner());
 

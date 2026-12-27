@@ -5,7 +5,8 @@ use crate::http::response_writer::write_response;
 use std::collections::HashSet;
 use std::net::TcpStream;
 
-pub fn handel_echo_request(parsed_request: HttpRequest, stream: &TcpStream) { // Echoes request body back to client
+pub fn handel_echo_request(parsed_request: HttpRequest, stream: &TcpStream) {
+    // Echoes request body back to client
     let HttpRequest { headers, body, .. } = parsed_request;
 
     let mut headers: HashSet<HttpHeader> = headers;

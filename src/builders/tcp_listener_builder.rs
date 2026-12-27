@@ -3,7 +3,8 @@ use std::{error::Error, net::Ipv4Addr, net::TcpListener};
 pub struct TcpListenerBuilder {}
 
 impl TcpListenerBuilder {
-    pub fn build(host: &str, port: &str) -> Result<TcpListener, Box<dyn Error>> { // Builds TCP listener with host and port validation
+    pub fn build(host: &str, port: &str) -> Result<TcpListener, Box<dyn Error>> {
+        // Builds TCP listener with host and port validation
         if !Self::is_valid_host(host) {
             return Err("Invalid host".into());
         }

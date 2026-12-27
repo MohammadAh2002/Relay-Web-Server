@@ -123,10 +123,7 @@ mod tests {
     #[test]
     fn resolve_file_path_rejects_invalid_uris() {
         for uri in ["", "../main.html", "%2e%2e/main.html", "C:/Windows/win.ini"] {
-            assert!(
-                resolve_file_path(uri).is_err(),
-                "expected error for {uri}"
-            );
+            assert!(resolve_file_path(uri).is_err(), "expected error for {uri}");
         }
     }
 

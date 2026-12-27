@@ -25,7 +25,8 @@ pub fn insert_common_headers(response: &mut HttpResponse) {
     });
 }
 
-pub fn build_response(response: HttpResponse) -> Result<Vec<u8>, HttpError> { // Builds and validates HTTP response per RFC 7230 specifications
+pub fn build_response(response: HttpResponse) -> Result<Vec<u8>, HttpError> {
+    // Builds and validates HTTP response per RFC 7230 specifications
     let status_line = build_status_line(&response.status)
         .map_err(|e| e.context("Failed to build status line"))?;
 

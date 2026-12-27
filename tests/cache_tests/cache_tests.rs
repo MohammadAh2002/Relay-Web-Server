@@ -202,10 +202,7 @@ mod tests_if_none_match_matches {
 
     #[test]
     fn test_list_with_match() {
-        assert!(if_none_match_matches(
-            "\"a\", \"b\", \"abc\"",
-            "\"abc\""
-        ));
+        assert!(if_none_match_matches("\"a\", \"b\", \"abc\"", "\"abc\""));
     }
 
     #[test]
@@ -247,8 +244,7 @@ mod tests_if_modified_since {
         let (file, uri) = create_temp_static_file(b"dated body");
 
         let future = httpdate::fmt_http_date(SystemTime::now() + Duration::from_secs(3600));
-        let (response, handled) =
-            run_cache_request(&file, &uri, &[("If-Modified-Since", &future)]);
+        let (response, handled) = run_cache_request(&file, &uri, &[("If-Modified-Since", &future)]);
 
         assert!(handled);
         assert_eq!(response.status, HttpStatus::NotModified);
@@ -259,8 +255,7 @@ mod tests_if_modified_since {
         let (file, uri) = create_temp_static_file(b"dated body");
 
         let past = httpdate::fmt_http_date(SystemTime::UNIX_EPOCH);
-        let (response, handled) =
-            run_cache_request(&file, &uri, &[("If-Modified-Since", &past)]);
+        let (response, handled) = run_cache_request(&file, &uri, &[("If-Modified-Since", &past)]);
 
         assert!(!handled);
         assert_eq!(response.status, HttpStatus::Ok);
@@ -344,10 +339,7 @@ mod tests_cache_error_flow {
 
         assert!(handled);
         assert_eq!(response.status, HttpStatus::InternalServerError);
-        assert_eq!(
-            get_header_value(&response, "Content-Length").unwrap(),
-            "0"
-        );
+        assert_eq!(get_header_value(&response, "Content-Length").unwrap(), "0");
         assert!(response.body.is_none());
     }
 

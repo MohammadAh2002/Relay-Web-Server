@@ -11,7 +11,8 @@ use relay_web_server::http::enums::{HttpMethod, HttpStatus, RangeParseError};
 use relay_web_server::http::models::HttpResponse;
 use relay_web_server::http::range::{
     build_multipart_range_response, build_range_not_satisfiable_response,
-    build_single_range_response, extract_ranges, generate_boundary, validate_and_parse_range_header,
+    build_single_range_response, extract_ranges, generate_boundary,
+    validate_and_parse_range_header,
 };
 use relay_web_server::http::response_builder::insert_common_headers;
 use std::collections::HashSet;
@@ -146,8 +147,14 @@ mod tests_content_type_for {
 
     #[test]
     fn test_javascript_files() {
-        assert_eq!(content_type_for("script.js"), "text/javascript; charset=utf-8");
-        assert_eq!(content_type_for("module.mjs"), "text/javascript; charset=utf-8");
+        assert_eq!(
+            content_type_for("script.js"),
+            "text/javascript; charset=utf-8"
+        );
+        assert_eq!(
+            content_type_for("module.mjs"),
+            "text/javascript; charset=utf-8"
+        );
     }
 
     #[test]
@@ -197,12 +204,18 @@ mod tests_resolve_file_uri {
 
     #[test]
     fn test_file_path() {
-        assert_eq!(resolve_file_uri("/staticfile/test.html"), "static_files/test.html");
+        assert_eq!(
+            resolve_file_uri("/staticfile/test.html"),
+            "static_files/test.html"
+        );
     }
 
     #[test]
     fn test_leading_slash() {
-        assert_eq!(resolve_file_uri("/staticfile//test.html"), "static_files/test.html");
+        assert_eq!(
+            resolve_file_uri("/staticfile//test.html"),
+            "static_files/test.html"
+        );
     }
 
     #[test]
@@ -435,7 +448,11 @@ mod tests_send_full_body {
         insert_common_headers(&mut response);
         let body = b"Hello, World!";
         send_full_body(&mut response, "test.html", body);
-        assert_response_headers(&response, HttpStatus::Ok, &["Content-Type", "Content-Length"]);
+        assert_response_headers(
+            &response,
+            HttpStatus::Ok,
+            &["Content-Type", "Content-Length"],
+        );
         assert_eq!(response.body, Some(body.to_vec()));
     }
 }
@@ -451,7 +468,11 @@ mod tests_build_head_response {
         insert_common_headers(&mut response);
         let body = b"Hello, World!";
         build_head_response(&mut response, "test.html", body);
-        assert_response_headers(&response, HttpStatus::Ok, &["Content-Type", "Content-Length"]);
+        assert_response_headers(
+            &response,
+            HttpStatus::Ok,
+            &["Content-Type", "Content-Length"],
+        );
         assert_eq!(response.body, None);
     }
 }
@@ -468,7 +489,11 @@ mod tests_build_single_range_response {
         let body = b"Hello, World!";
         let range = create_extracted_range(0, 4, b"Hello");
         build_single_range_response(&mut response, "test.html", body, &range);
-        assert_response_headers(&response, HttpStatus::PartialContent, &["Content-Range", "Content-Length"]);
+        assert_response_headers(
+            &response,
+            HttpStatus::PartialContent,
+            &["Content-Range", "Content-Length"],
+        );
         assert_eq!(response.body, Some(b"Hello".to_vec()));
     }
 }
@@ -484,7 +509,11 @@ mod tests_build_range_not_satisfiable_response {
         insert_common_headers(&mut response);
         let body = b"Hello, World!";
         build_range_not_satisfiable_response(&mut response, body);
-        assert_response_headers(&response, HttpStatus::RangeNotSatisfiable, &["Content-Range", "Content-Length"]);
+        assert_response_headers(
+            &response,
+            HttpStatus::RangeNotSatisfiable,
+            &["Content-Range", "Content-Length"],
+        );
         assert_eq!(response.body, None);
     }
 }
@@ -497,7 +526,11 @@ mod tests_generate_boundary {
     fn test_boundary_uniqueness() {
         let body = b"Hello, World!";
         let boundary = generate_boundary(body);
-        assert!(!body.windows(boundary.len()).any(|window| window == boundary.as_bytes()));
+        assert!(
+            !body
+                .windows(boundary.len())
+                .any(|window| window == boundary.as_bytes())
+        );
         assert!(boundary.starts_with("relay_boundary_"));
     }
 }
@@ -535,7 +568,12 @@ mod tests_handle_get_request {
         let mut response = HttpResponse::new();
         response.status = HttpStatus::Ok;
         insert_common_headers(&mut response);
-        let request = request(HttpMethod::GET, "/staticfile/main.html", HashSet::new(), None);
+        let request = request(
+            HttpMethod::GET,
+            "/staticfile/main.html",
+            HashSet::new(),
+            None,
+        );
         let body = b"Hello, World!";
         handle_get_request(&mut response, &request, "static_files/main.html", body);
         assert_eq!(response.status, HttpStatus::Ok);

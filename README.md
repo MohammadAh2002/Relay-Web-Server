@@ -27,10 +27,10 @@ The codebase is organized into focused modules, each responsible for a specific 
 - **`src/builders/` — Server Construction:** builds the infrastructure the server runs on — `TcpListenerBuilder` creates and configures the TCP listener, and `ThreadPoolBuilder` creates the custom thread pool used to handle connections concurrently.
 - **`src/configs/` — Configuration Management:** `ConfigurationManager` loads and manages server settings from configuration files, providing a single source of truth consumed by the builders and handlers.
 - **`src/handlers/` — Connection & Request Handling:** `ConnectionHandler` orchestrates a single client connection — reading the request, routing it, and writing the response back over the TCP stream — while `EchoHandler` and `StaticFilesHandler` produce responses.
-- **`src/http/` — HTTP Protocol Layer:** `RequestParser` parses raw bytes into structured HTTP requests (request line, headers, query parameters, body), `ResponseBuilder` constructs responses, and `ResponseWriter` writes them back to the client. Models and enums define the core types (`HttpRequest`, `HttpResponse`, `HttpHeader`, `StatusCode`, `Method`) and error types for malformed input. This is where RFC 9110 and RFC 9112 are applied directly.
+- **`src/http/` — HTTP Protocol Layer:** `RequestParser` parses raw bytes into structured HTTP requests (request line, headers, query parameters, body), `ResponseBuilder` constructs responses, `ResponseWriter` writes them back to the client, and the cache module generates validators and evaluates conditional requests. Models and enums define the core types (`HttpRequest`, `HttpResponse`, `HttpHeader`, `StatusCode`, `Method`) and error types for malformed input. This is where RFC 9110 and RFC 9112 are applied directly.
 - **`src/webroot/` — Static File Serving:** `WebrootHandler` safely resolves request paths to files on disk, with validation to prevent path traversal outside the web root.
 - **`src/main.rs` / `src/lib.rs` — Entry Points:** `main.rs` wires everything together — loads configuration, builds the listener and thread pool, and starts accepting connections — while `lib.rs` exposes the modules so they can be tested independently.
-- **`tests/` — Test Suite:** tests mirror the module structure, covering each component in isolation — parsing, response building, handlers, builders, configuration, and webroot resolution.
+- **`tests/` — Test Suite:** tests mirror the module structure, covering each component in isolation — parsing, response building, handlers, builders, configuration, webroot resolution, and cache validation.
 
 ## 🌐 How to Use the Server
 
@@ -54,6 +54,11 @@ The server handles HTTP requests through the following routes:
   - Multiple ranges: `Range: bytes=0-499,1000-1499`
 
   The server responds with `206 Partial Content` for valid ranges, `416 Range Not Satisfiable` for invalid ranges, and includes an `Accept-Ranges: bytes` header to advertise support.
+- **HTTP Caching:** The server supports conditional requests for static files. Successful `GET` responses include `ETag` and `Last-Modified` validators. Clients can revalidate cached files using:
+  - ETag validation: `If-None-Match: "<etag>"`
+  - Date validation: `If-Modified-Since: <http-date>`
+
+  The server responds with `304 Not Modified` without a body when the file has not changed.
 - **Missing Static File:** if the requested file does not exist, the server returns the error page.
 
 ## 📚 Learning Resources

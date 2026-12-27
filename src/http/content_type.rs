@@ -8,12 +8,11 @@ pub fn insert_content_type(response: &mut HttpResponse, uri: &str) {
 }
 
 pub fn content_type_for(uri: &str) -> &'static str {
-    
     let extension = uri
-    .rsplit('.')
-    .next()
-    .unwrap_or_default()
-    .to_ascii_lowercase();
+        .rsplit('.')
+        .next()
+        .unwrap_or_default()
+        .to_ascii_lowercase();
 
     match extension.as_str() {
         "html" | "htm" => "text/html; charset=utf-8",

@@ -1,7 +1,8 @@
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
 
-pub fn resolve_file_path(uri: &str) -> Result<PathBuf> { // Resolves a webroot-relative URI to a canonical path inside the web root
+pub fn resolve_file_path(uri: &str) -> Result<PathBuf> {
+    // Resolves a webroot-relative URI to a canonical path inside the web root
     if uri.is_empty() {
         bail!("File path can't be empty");
     }
@@ -39,7 +40,8 @@ pub fn resolve_file_path(uri: &str) -> Result<PathBuf> { // Resolves a webroot-r
     Ok(canonical_file)
 }
 
-pub fn serve_file(uri: &str) -> Result<Vec<u8>> { // Serves static files from webroot with path traversal protection
+pub fn serve_file(uri: &str) -> Result<Vec<u8>> {
+    // Serves static files from webroot with path traversal protection
     let canonical_file = resolve_file_path(uri)?;
 
     let content = std::fs::read(&canonical_file).context("Failed to read file")?;
